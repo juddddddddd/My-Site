@@ -367,8 +367,8 @@ const now=new Date();let y=now.getFullYear(),m=now.getMonth(),sel=new Date(now.g
 function renderCal(){
   $('ym').textContent=y+' 年 '+(m+1)+' 月';
   const c=$('cal');c.innerHTML='';
-  const lm=latestStatuses(),byDay={};
-  [...lm.values()].sort((p,q)=>new Date(p.created)-new Date(q.created)).forEach(s=>{(byDay[s.b]=byDay[s.b]||[]).push(s)});
+  const byDay={}; // 每一天的所有状态（自己的 + 别人公开的），按设置时间从早到晚
+  [...D.status].sort((p,q)=>new Date(p.created)-new Date(q.created)||p.id-q.id).forEach(s=>{(byDay[s.b]=byDay[s.b]||[]).push(s)});
   '日一二三四五六'.split('').forEach(w=>c.appendChild(h('div','wd',w)));
   const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
   for(let i=0;i<first;i++)c.appendChild(document.createElement('span'));
@@ -377,8 +377,8 @@ function renderCal(){
     b.append(h('span','dn',d));
     tl.slice(0,2).forEach(e=>b.append(h('span','et',e.head))); // 有标题的日程：标题显示在日历格子里（最多 2 个）
     if(tl.length>2)b.append(h('span','et','+'+(tl.length-2)));
-    sts.slice(0,2).forEach(s=>{const sc=h('span','sc'),sn=h('span','sn',s.owner);sc.append(sn,h('span','si',sIcon(s)));sc.title=s.owner+'：'+s.a;b.append(sc)}); // 今日状态：昵称 + 图标（每人当天最晚设置的那条，最多 2 人）
-    if(sts.length>2)b.append(h('span','sc more','+'+(sts.length-2)));
+    sts.slice(0,2).forEach(s=>{const sc=h('span','sc'),sn=h('span','sn',s.owner);sc.append(sn,h('span','si',sIcon(s)));sc.title=s.owner+'：'+s.a;b.append(sc)}); // 今日状态：昵称 + 图标，每条状态一个标签（最多显示 2 条）
+    if(sts.length>2)b.append(h('span','sc more','+'+(sts.length-2))); // 更多的状态显示成 +1、+2……
     if(dt.toDateString()===now.toDateString())b.classList.add('today');
     if(dt.toDateString()===sel.toDateString())b.classList.add('sel');
     if(evs.length&&!tl.length)b.classList.add('has'); // 只有没标题的日程：显示小圆点
@@ -459,11 +459,11 @@ $('bs').onclick=post;$('bi').onkeydown=e=>{if(e.key==='Enter')post()};
 
 /* ---- chat（公共聊天室，实时） ---- */
 function renderChat(){
-  const box=$('msgs');box.innerHTML='';const lm=latestStatuses();
+  const box=$('msgs');box.innerHTML='';const sg=statusGroups();
   if(!D.chat.length)box.appendChild(h('div','ph','暂无消息占位'));
   D.chat.forEach(c=>{
     const el=h('div','m'+(mine(c)?' me':'')),dt=new Date(c.created),tm=ymd(dt)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes()); // 年-月-日 时:分
-    const ls=lm.get(c.uid+'|'+ymd(dt)); // 发消息当天，这个人最晚设置的状态
+    const ls=statusAt(sg,c.uid,dt); // 消息发出时，这个人当天已经设置好的最晚的状态（之后设置的不影响这条消息）
     el.append(h('div','mn',c.owner+(ls?' '+sIcon(ls):'')+(c.adm?' · 管理员':'')+' · '+tm),h('div','',c.a));
     if(mine(c)||admin)el.appendChild(xbtn(()=>act(del(c)),'✕','删除'));
     box.appendChild(el);
@@ -475,11 +475,16 @@ async function send(){const v=$('mi').value.trim();if(!v)return;
 $('ms').onclick=send;$('mi').onkeydown=e=>{if(e.key==='Enter')send()};
 
 /* ---- 今日状态（按日期发布；可选仅自己/所有人可见；预设状态由管理员维护，自定义状态不保存为预设） ---- */
-// 每个人每天「最晚设置」的状态：日历格子里的昵称+图标、聊天室昵称后面的图标，都用它
-function latestStatuses(){
+// 每个人每天设置过的所有状态，按设置时间从早到晚排列（聊天室用它查「消息发出时」的状态）
+function statusGroups(){
   const m=new Map();
-  D.status.forEach(s=>{const k=s.uid+'|'+s.b,c=m.get(k);if(!c||new Date(s.created)>new Date(c.created)||(s.created===c.created&&s.id>c.id))m.set(k,s)});
+  [...D.status].sort((p,q)=>new Date(p.created)-new Date(q.created)||p.id-q.id).forEach(s=>{const k=s.uid+'|'+s.b;if(!m.has(k))m.set(k,[]);m.get(k).push(s)});
   return m;
+}
+function statusAt(m,who_,when){ // 消息发出时，这个人当天已经设置好的最晚的一条状态；消息之后才设置的不算
+  const arr=m.get(who_+'|'+ymd(when))||[],t=when.getTime();let ls=null;
+  for(const s of arr){if(new Date(s.created).getTime()<=t)ls=s;else break}
+  return ls;
 }
 function sIcon(s){return s.icon||'🏷️'} // 没有图标的自定义状态，用一个通用标签图标代替
 let stT=null; // 别人发来聊天消息时，稍后补拉一次状态（他可能刚设置了新状态）
