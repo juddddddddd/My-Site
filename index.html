@@ -51,6 +51,8 @@
       <div class="send" style="margin:8px 0"><input id="ei" placeholder="添加日程占位"><button class="btn" id="ea">添加</button><button class="btn ghost hidden" id="ec">取消</button></div>
       <select id="ev" style="margin-bottom:10px"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select>
       <div id="el" class="list"></div>
+      <div class="ph" style="margin:14px 0 6px">当天状态</div>
+      <div id="sdl" class="list"></div>
     </div>
   </section>
 
@@ -297,6 +299,7 @@ function subscribe(){
       if(!P[r.user_id])await loadProfiles().catch(()=>{});
       if(D.chat.some(x=>x.id===r.id))return;
       D.chat.push(norm('chat',r));renderChat();
+      if(r.user_id!==uid)refreshStatusesSoon();
       if(r.user_id!==uid&&curPage!=='chat'){unread.add('chat');renderDots()} // 别人发的新消息：立刻亮红点
     }else if(p.eventType==='DELETE'){D.chat=D.chat.filter(x=>x.id!==p.old.id);renderChat()}
   }).subscribe();
@@ -364,14 +367,18 @@ const now=new Date();let y=now.getFullYear(),m=now.getMonth(),sel=new Date(now.g
 function renderCal(){
   $('ym').textContent=y+' 年 '+(m+1)+' 月';
   const c=$('cal');c.innerHTML='';
+  const lm=latestStatuses(),byDay={};
+  [...lm.values()].sort((p,q)=>new Date(p.created)-new Date(q.created)).forEach(s=>{(byDay[s.b]=byDay[s.b]||[]).push(s)});
   '日一二三四五六'.split('').forEach(w=>c.appendChild(h('div','wd',w)));
   const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
   for(let i=0;i<first;i++)c.appendChild(document.createElement('span'));
   for(let d=1;d<=days;d++){
-    const dt=new Date(y,m,d),evs=D.event.filter(e=>e.b===ymd(dt)),tl=evs.filter(e=>e.head),b=h('button','');
+    const dt=new Date(y,m,d),evs=D.event.filter(e=>e.b===ymd(dt)),tl=evs.filter(e=>e.head),sts=byDay[ymd(dt)]||[],b=h('button','');
     b.append(h('span','dn',d));
     tl.slice(0,2).forEach(e=>b.append(h('span','et',e.head))); // 有标题的日程：标题显示在日历格子里（最多 2 个）
     if(tl.length>2)b.append(h('span','et','+'+(tl.length-2)));
+    sts.slice(0,2).forEach(s=>{const sc=h('span','sc'),sn=h('span','sn',s.owner);sc.append(sn,h('span','si',sIcon(s)));sc.title=s.owner+'：'+s.a;b.append(sc)}); // 今日状态：昵称 + 图标（每人当天最晚设置的那条，最多 2 人）
+    if(sts.length>2)b.append(h('span','sc more','+'+(sts.length-2)));
     if(dt.toDateString()===now.toDateString())b.classList.add('today');
     if(dt.toDateString()===sel.toDateString())b.classList.add('sel');
     if(evs.length&&!tl.length)b.classList.add('has'); // 只有没标题的日程：显示小圆点
@@ -388,6 +395,15 @@ function renderCal(){
     if(e.a)t.append(document.createTextNode(e.a));
     t.append(h('span','ph',who(e)),h('span','tag',e.pub?'🌐 所有人可见':'🔒 仅自己可见'));
     r.append(t,ctl(e,true,()=>startEventEdit(e)));list.appendChild(r);
+  });
+  const sl=$('sdl');sl.innerHTML='';  // 这一天所有你能看到的状态（自己的 + 别人公开的），新的在前
+  const ss=D.status.filter(s=>s.b===ymd(sel)).sort((p,q)=>new Date(q.created)-new Date(p.created)||q.id-p.id);
+  if(!ss.length)sl.appendChild(h('div','ph','这一天没有状态占位'));
+  ss.forEach(s=>{
+    const r=h('div','row'),t=h('span','');
+    t.append(h('b','',s.owner+' '+sIcon(s)+' '+s.a),h('span','tag',s.pub?'🌐 所有人可见':'🔒 仅自己可见'));
+    if(s.c)t.append(h('br'),document.createTextNode(s.c));
+    r.append(t);sl.appendChild(r);
   });
 }
 $('pm').onclick=()=>{m--;if(m<0){m=11;y--}renderCal()};
@@ -443,11 +459,12 @@ $('bs').onclick=post;$('bi').onkeydown=e=>{if(e.key==='Enter')post()};
 
 /* ---- chat（公共聊天室，实时） ---- */
 function renderChat(){
-  const box=$('msgs');box.innerHTML='';
+  const box=$('msgs');box.innerHTML='';const lm=latestStatuses();
   if(!D.chat.length)box.appendChild(h('div','ph','暂无消息占位'));
   D.chat.forEach(c=>{
     const el=h('div','m'+(mine(c)?' me':'')),dt=new Date(c.created),tm=ymd(dt)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes()); // 年-月-日 时:分
-    el.append(h('div','mn',c.owner+(c.adm?' · 管理员':'')+' · '+tm),h('div','',c.a));
+    const ls=lm.get(c.uid+'|'+ymd(dt)); // 发消息当天，这个人最晚设置的状态
+    el.append(h('div','mn',c.owner+(ls?' '+sIcon(ls):'')+(c.adm?' · 管理员':'')+' · '+tm),h('div','',c.a));
     if(mine(c)||admin)el.appendChild(xbtn(()=>act(del(c)),'✕','删除'));
     box.appendChild(el);
   });
@@ -458,6 +475,18 @@ async function send(){const v=$('mi').value.trim();if(!v)return;
 $('ms').onclick=send;$('mi').onkeydown=e=>{if(e.key==='Enter')send()};
 
 /* ---- 今日状态（按日期发布；可选仅自己/所有人可见；预设状态由管理员维护，自定义状态不保存为预设） ---- */
+// 每个人每天「最晚设置」的状态：日历格子里的昵称+图标、聊天室昵称后面的图标，都用它
+function latestStatuses(){
+  const m=new Map();
+  D.status.forEach(s=>{const k=s.uid+'|'+s.b,c=m.get(k);if(!c||new Date(s.created)>new Date(c.created)||(s.created===c.created&&s.id>c.id))m.set(k,s)});
+  return m;
+}
+function sIcon(s){return s.icon||'🏷️'} // 没有图标的自定义状态，用一个通用标签图标代替
+let stT=null; // 别人发来聊天消息时，稍后补拉一次状态（他可能刚设置了新状态）
+function refreshStatusesSoon(){
+  clearTimeout(stT);
+  stT=setTimeout(async()=>{try{await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));renderChat();renderCal();renderStatus()}catch(e){}},1500);
+}
 const sortPresets=()=>D.preset.sort((a,b)=>a.sort_order-b.sort_order||a.id-b.id);
 function renderPresets(){
   const box=$('presets');box.innerHTML='';
@@ -506,7 +535,7 @@ async function publishStatus(label,icon){ // 预设：点击即发布；自定�
   publishing=true;
   try{
     D.status.push(norm('status',await q(sb.from('statuses').insert({date,label,icon:icon||'',note:$('note').value.trim(),is_public:$('sv').value==='1'}).select().single())));
-    $('note').value='';renderStatus();return true;
+    $('note').value='';renderStatus();renderCal();renderChat();return true;
   }catch(e){fail(/status limit reached/i.test(e.message)?new Error('这一天你发布的状态已达 20 条上限，请先删除一些'):e);return false}
   finally{publishing=false}
 }
@@ -747,15 +776,15 @@ $('dadd').onclick=()=>{D.diary.unshift(newDraft());renderDiary()};
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm'],ALWAYS=new Set(['home','board','log','diary']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm'],ALWAYS=new Set(['home','board','log','diary','calendar','chat']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
 }
-async function reloadEvents(){await loadProfiles();D.event=(await q(sb.from('events').select('*'))).map(r=>norm('event',r));renderCal()}
+async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.all([q(sb.from('events').select('*')),q(sb.from('statuses').select('*'))]);D.event=ev.map(r=>norm('event',r));D.status=st.map(r=>norm('status',r));renderCal();renderStatus();renderChat()}
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
-async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus()}
-async function reloadChat(){await loadProfiles();D.chat=(await q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200))).reverse().map(r=>norm('chat',r));renderChat()}
+async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
+async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();renderCal();renderStatus()}
 const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities};
 async function markSeen(p){unread.delete(p);renderDots();try{await q(sb.rpc('mark_seen',{p}))}catch(e){}}
 async function openPage(p){

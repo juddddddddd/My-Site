@@ -169,3 +169,10 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .plot .po{font-size:13px;background:rgba(0,0,0,.24);padding:2px 12px;border-radius:999px;margin-top:2px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plot .po:empty{display:none}
 .plot.ripe .po{background:rgba(255,255,255,.45)}
+
+/* status chips in calendar cells */
+.cal .sc{display:flex;align-items:center;gap:2px;max-width:100%;font-size:10px;line-height:1.25;padding:0 3px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--card)}
+.cal .sc .sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .sc .si{flex:none}
+.cal .sc.more{justify-content:center;color:var(--mute)}
+.cal button.sel .sc{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);color:var(--acc-ink)}
