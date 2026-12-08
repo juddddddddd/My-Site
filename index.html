@@ -193,12 +193,21 @@
     </div>
   </section>
 
+  <section id="feed">
+    <div class="card">
+      <textarea id="pstI" rows="3" placeholder="分享点什么占位" maxlength="1000" style="margin-top:0"></textarea>
+      <div class="send" style="margin-top:10px"><select id="pstV"><option value="1">🌐 所有人可见</option><option value="0">🔒 仅自己可见</option></select><button class="btn" id="pstB">发布</button></div>
+    </div>
+    <div id="pstL" class="list"></div>
+  </section>
+
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
     <button class="ditem" data-t="board"><span class="ic">📝</span>留言板</button>
     <button class="ditem" data-t="status"><span class="ic">🌤️</span>今日状态</button>
     <button class="ditem" data-t="diary"><span class="ic">📔</span>日记</button>
+    <button class="ditem" data-t="feed"><span class="ic">✨</span>动态</button>
     <button class="ditem" data-t="clock"><span class="ic">🌍</span>世界时钟</button>
     <button class="ditem" data-t="farm"><span class="ic">🌱</span>种菜</button>
     <button class="ditem" data-t="log"><span class="ic">📋</span>更新日志</button>
@@ -220,7 +229,7 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function xbtn(fn,txt='✕',title='删除'){const b=h('button','x',txt);b.title=title;b.onclick=fn;return b}
-const EMPTY=()=>({board:[],countdown:[],event:[],chat:[],status:[],log:[],plan:[],req:[],home:[],diary:[],preset:[],city:[]});
+const EMPTY=()=>({board:[],countdown:[],event:[],chat:[],status:[],log:[],plan:[],req:[],home:[],diary:[],preset:[],city:[],feed:[]});
 let user=null,uid=null,admin=false,reg=false,mood=null,D=EMPTY(),P={},chan=null;
 const mine=it=>it.uid===uid, who=it=>mine(it)?'':' · '+it.owner;
 
@@ -264,7 +273,7 @@ async function load(){
     q(sb.from('status_presets').select('*').order('sort_order').order('id')),
     q(sb.from('clock_cities').select('*').order('sort_order').order('id'))]);
   D={board:b.map(r=>norm('board',r)),countdown:c.map(r=>norm('countdown',r)),event:e.map(r=>norm('event',r)),
-     status:s.map(r=>norm('status',r)),chat:m.reverse().map(r=>norm('chat',r)),log:lg,plan:pl,req:rq.map(reqNorm),home:hm,diary:dr.map(diaryNorm),preset:pr,city:ct};
+     status:s.map(r=>norm('status',r)),chat:m.reverse().map(r=>norm('chat',r)),log:lg,plan:pl,req:rq.map(reqNorm),home:hm,diary:dr.map(diaryNorm),preset:pr,city:ct,feed:[]};
   ensureDraft();
   renderAll();syncStatus();
 }
@@ -339,7 +348,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -781,7 +790,7 @@ $('dadd').onclick=()=>{D.diary.unshift(newDraft());renderDiary()};
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm'],ALWAYS=new Set(['home','board','log','diary','calendar','chat']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
@@ -790,8 +799,8 @@ async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.a
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
 async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();renderCal();renderStatus()}
-const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities};
-async function markSeen(p){unread.delete(p);renderDots();try{await q(sb.rpc('mark_seen',{p}))}catch(e){}}
+const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed};
+async function markSeen(p){unread.delete(p);renderDots();try{await (p==='feed'?q(sb.rpc('feed_mark_seen')):q(sb.rpc('mark_seen',{p})))}catch(e){}} // 动态有自己的已读记录
 async function openPage(p){
   if(!uid||!RELOAD[p])return; // 世界时钟这类没有「新内容」提示的页面，不需要标记已读
   if(ALWAYS.has(p)||unread.has(p)){try{await RELOAD[p]()}catch(e){return}} // 有新内容的页面，先刷新再标记已读
@@ -801,7 +810,8 @@ async function pollDots(){
   if(!uid)return;
   try{
     unread=new Set((await q(sb.rpc('unread_pages'))).map(r=>r.page));
-    try{const fb=(curPage==='farm'&&farm)?farm.badges:await q(sb.rpc('farm_badges'));if(fb.task||fb.rank||fb.msg)unread.add('farm')}catch(e){} // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
+    try{const fb=(curPage==='farm'&&farm)?farm.badges:await q(sb.rpc('farm_badges'));if(fb.task||fb.rank||fb.msg)unread.add('farm')}catch(e){}
+    try{if(await q(sb.rpc('feed_badge')))unread.add('feed')}catch(e){} // 动态：别人发了新帖子/评论 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
     if(unread.has(curPage))await openPage(curPage); // 正在看的页面有新内容：直接刷新并标记已读，不亮红点
     renderDots();
   }catch(e){}
@@ -1043,7 +1053,88 @@ document.addEventListener('click',e=>{if(!e.target.closest('.taskwrap'))closeMen
 $('fpy').onclick=doPlant;$('fpn').onclick=closePlant;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlant();closeMenus()}});
 
-function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock()}
+/* ---- 动态（帖子 + 点赞 + 评论）：可选「所有人可见 / 仅自己可见」；发帖人可改删自己的帖子、可删自己帖子下的评论；评论人可改删评论；管理员可删公开的帖子和评论 ---- */
+let feedOpen=new Set(),feedDraft={},feedBusy=false; // feedOpen：展开了评论输入框的帖子；feedDraft：没发出去的评论草稿
+function resetFeed(){feedOpen=new Set();feedDraft={};$('pstI').value=''}
+const nameOf=id=>(P[id]||{}).username||'未知用户';
+async function reloadFeed(){
+  await loadProfiles();
+  const posts=await q(sb.from('feed_posts').select('*').order('created_at',{ascending:false}).limit(50)); // 最新 50 条
+  const ids=posts.map(x=>x.id);let cm=[],lk=[];
+  if(ids.length)[cm,lk]=await Promise.all([q(sb.from('feed_comments').select('*').in('post_id',ids).order('created_at')),q(sb.from('feed_likes').select('post_id,user_id').in('post_id',ids))]);
+  D.feed=posts.map(x=>({id:x.id,uid:x.user_id,owner:nameOf(x.user_id),adm:!!(P[x.user_id]||{}).is_admin,body:x.body,pub:!!x.is_public,created:x.created_at,
+    comments:cm.filter(c=>c.post_id===x.id).map(c=>({id:c.id,uid:c.user_id,owner:nameOf(c.user_id),body:c.body,created:c.created_at})),
+    likes:lk.filter(l=>l.post_id===x.id).length,liked:lk.some(l=>l.post_id===x.id&&l.user_id===uid)}));
+  renderFeed();
+}
+function renderFeed(){
+  const box=$('pstL');box.innerHTML='';
+  if(!D.feed.length)box.appendChild(h('div','ph','暂无动态占位'));
+  D.feed.forEach(p=>{
+    const card=h('div','card'),top=h('div','row'),l=h('div'),ct=h('span','ctl');
+    l.append(h('b','',p.owner));if(p.adm)l.append(h('span','tag','管理员'));
+    l.append(h('span','ph',' · '+fmtT(p.created)),h('span','tag',p.pub?'🌐 所有人可见':'🔒 仅自己可见'));
+    if(p.uid===uid)ct.append(xbtn(()=>editPost(p),'✎','编辑'));                 // 只有发帖人能改文字
+    if(p.uid===uid||(admin&&p.pub))ct.append(xbtn(()=>delPost(p)));            // 发帖人，或管理员（公开的帖子）
+    top.append(l,ct);card.append(top,h('div','logtxt',p.body));
+    p.comments.forEach(c=>{ // 评论：显示在帖子文字下方，一人一句
+      const r=h('div','cmt'),t=h('span');t.title=fmtT(c.created);t.append(h('b','',c.owner),document.createTextNode('：'+c.body));
+      const k=h('span','ctl');
+      if(c.uid===uid)k.append(xbtn(()=>editComment(p,c),'✎','编辑'));                       // 评论人改自己的
+      if(c.uid===uid||p.uid===uid||admin)k.append(xbtn(()=>delComment(p,c)));            // 评论人、发帖人、管理员可删
+      r.append(t,k);card.appendChild(r);
+    });
+    const bar=h('div','pbar'),lk=h('button','pbtn'+(p.liked?' on':''),'👍 '+(p.liked?'已赞':'点赞')+(p.likes?' '+p.likes:'')),cb=h('button','pbtn'+(feedOpen.has(p.id)?' on':''),'💬 评论'+(p.comments.length?' '+p.comments.length:''));
+    lk.onclick=()=>toggleLike(p);cb.onclick=()=>{feedOpen.has(p.id)?feedOpen.delete(p.id):feedOpen.add(p.id);renderFeed()};
+    bar.append(lk,cb);card.appendChild(bar);   // 点赞和评论按钮放在帖子框的最下方
+    if(feedOpen.has(p.id)){
+      const row=h('div','send'),inp=h('input'),go=h('button','btn sm','发送');
+      inp.placeholder='写下你的评论';inp.maxLength=300;inp.value=feedDraft[p.id]||'';inp.oninput=()=>{feedDraft[p.id]=inp.value};
+      go.onclick=()=>addComment(p);inp.onkeydown=e=>{if(e.key==='Enter')addComment(p)};
+      row.style.marginTop='8px';row.append(inp,go);card.appendChild(row);
+    }
+    box.appendChild(card);
+  });
+}
+async function postFeed(){
+  const v=$('pstI').value.trim();if(!v||feedBusy)return;feedBusy=true;
+  try{const r=await q(sb.from('feed_posts').insert({body:v,is_public:$('pstV').value==='1'}).select().single());
+    D.feed.unshift({id:r.id,uid:r.user_id,owner:user,adm:admin,body:r.body,pub:!!r.is_public,created:r.created_at,comments:[],likes:0,liked:false});$('pstI').value='';renderFeed()}
+  catch(e){fail(e)}finally{feedBusy=false}
+}
+async function editPost(p){
+  const v=prompt('编辑内容',p.body);if(v===null||!v.trim()||v.trim()===p.body)return;
+  try{await q(sb.from('feed_posts').update({body:v.trim()}).eq('id',p.id).select().single());p.body=v.trim();renderFeed()}catch(e){fail(e)}
+}
+async function delPost(p){
+  if(!confirm('确定删除这条动态？它的评论和点赞也会一起删除。'))return;
+  try{const d=await q(sb.from('feed_posts').delete().eq('id',p.id).select());if(!d.length)throw new Error('无权删除，或已被删除');D.feed=D.feed.filter(x=>x.id!==p.id);renderFeed()}catch(e){fail(e)}
+}
+async function toggleLike(p){ // 点一下 +1，再点一下取消
+  if(feedBusy)return;feedBusy=true;
+  try{
+    if(p.liked){await q(sb.from('feed_likes').delete().eq('post_id',p.id).eq('user_id',uid).select());p.liked=false;p.likes=Math.max(0,p.likes-1)}
+    else{await q(sb.from('feed_likes').insert({post_id:p.id,user_id:uid}).select());p.liked=true;p.likes++}
+    renderFeed();
+  }catch(e){fail(e);reloadFeed().catch(()=>{})}finally{feedBusy=false}
+}
+async function addComment(p){
+  const v=(feedDraft[p.id]||'').trim();if(!v||feedBusy)return;feedBusy=true;
+  try{const r=await q(sb.from('feed_comments').insert({post_id:p.id,body:v}).select().single());
+    p.comments.push({id:r.id,uid:r.user_id,owner:user,body:r.body,created:r.created_at});delete feedDraft[p.id];renderFeed()}
+  catch(e){fail(e)}finally{feedBusy=false}
+}
+async function editComment(p,c){
+  const v=prompt('编辑评论',c.body);if(v===null||!v.trim()||v.trim()===c.body)return;
+  try{await q(sb.from('feed_comments').update({body:v.trim()}).eq('id',c.id).select().single());c.body=v.trim();renderFeed()}catch(e){fail(e)}
+}
+async function delComment(p,c){
+  if(!confirm('确定删除这条评论？'))return;
+  try{const d=await q(sb.from('feed_comments').delete().eq('id',c.id).select());if(!d.length)throw new Error('无权删除，或已被删除');p.comments=p.comments.filter(x=>x.id!==c.id);renderFeed()}catch(e){fail(e)}
+}
+$('pstB').onclick=postFeed;
+
+function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed()}
 $('sd').value=ymd(now);
 renderAll();
 </script>
