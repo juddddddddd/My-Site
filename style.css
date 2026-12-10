@@ -184,3 +184,20 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .pbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--mute)}
 .pbtn:hover{background:var(--soft)}
 .pbtn.on{border-color:var(--acc);color:var(--acc);background:var(--soft)}
+
+/* diary v3: writing on the left, mini calendar on the right */
+.dlay{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+.dleft{display:grid;gap:12px;min-width:0}
+.dlist{display:grid;gap:12px}
+.dright{position:sticky;top:12px}
+.mini .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin:8px 0}
+.mini .mg .wd{font-size:11px;color:var(--mute)}
+.mini .mg button{aspect-ratio:1;border:0;background:none;border-radius:8px;cursor:pointer;font-size:12px;position:relative;padding:0;color:inherit}
+.mini .mg button:hover{background:var(--soft)}
+.mini .mg button.today{border:1px solid var(--acc)}
+.mini .mg button.sel{background:var(--acc);color:var(--acc-ink)}
+.mini .mg button.has::after,.dotdemo::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
+.mini .mg button.sel.has::after{background:var(--acc-ink)}
+.dotdemo{display:inline-block;position:relative;width:8px;height:8px;vertical-align:middle}
+.dotdemo::after{left:0;bottom:1px;margin-left:0;width:7px;height:7px}
+@media (max-width:640px){.dlay{grid-template-columns:1fr}.dright{position:static;order:-1}}

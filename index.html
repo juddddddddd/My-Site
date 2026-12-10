@@ -132,8 +132,20 @@
   </section>
 
   <section id="diary">
-    <div class="row"><b>日记</b><button class="btn plus" id="dadd" title="添加新方框">＋</button></div>
-    <div class="dgrid" id="dg"></div>
+    <div class="dlay">
+      <div class="dleft">
+        <div class="row"><b id="dday"></b><span class="ph" id="dsub"></span></div>
+        <div id="dg" class="dlist"></div>
+      </div>
+      <div class="dright">
+        <div class="card mini">
+          <div class="calhead"><button class="btn ghost sm" id="dpm">‹</button><b id="dym"></b><button class="btn ghost sm" id="dnm">›</button></div>
+          <div class="mg" id="dcal"></div>
+          <div class="send"><button class="btn ghost sm" id="dtd">回到今天</button></div>
+          <div class="ph" style="margin-top:8px">点日期，跳转到那一天的日记。有 <span class="dotdemo"></span> 的日子已经有日记。</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="clock">
@@ -274,7 +286,6 @@ async function load(){
     q(sb.from('clock_cities').select('*').order('sort_order').order('id'))]);
   D={board:b.map(r=>norm('board',r)),countdown:c.map(r=>norm('countdown',r)),event:e.map(r=>norm('event',r)),
      status:s.map(r=>norm('status',r)),chat:m.reverse().map(r=>norm('chat',r)),log:lg,plan:pl,req:rq.map(reqNorm),home:hm,diary:dr.map(diaryNorm),preset:pr,city:ct,feed:[]};
-  ensureDraft();
   renderAll();syncStatus();
 }
 async function add(kind,a,b='',pub=false,extra=''){
@@ -717,76 +728,81 @@ async function delHome(c){
 async function reloadHome(){D.home=await q(sb.from('home_blocks').select('*').order('created_at'));renderHome()}
 $('hs').onclick=saveHome;$('hx').onclick=closeHome;$('hab').onclick=()=>openHome('new');
 
-/* ---- 日记（两列方框；可设仅自己/所有人可见；管理员可删，用户可增、可改自己的） ---- */
-// D.diary 里既有已保存的日记，也有还没保存的空白方框（draft）。点「保存」时，那个空白方框原地变成已保存的日记，不会多出新方框。
+/* ---- 日记（左边写日记；右边小日历：点日期跳转到那一天；有日记的日子显示一个点） ---- */
 const diaryNorm=r=>({id:r.id,uid:r.user_id,owner:(P[r.user_id]||{}).username||'未知用户',date:r.entry_date,body:r.body,pub:!!r.is_public,created:r.created_at});
-let diaryEdit={},diaryOpen=new Set(),dkey=0;
-const newDraft=()=>({k:'d'+(++dkey),id:null,draft:true,date:ymd(new Date()),body:'',pub:false});
-const ensureDraft=()=>{if(!D.diary.some(x=>x.draft))D.diary.unshift(newDraft())}; // 登录后默认显示一个空白方框
-function resetDiary(){diaryEdit={};diaryOpen.clear()}
+const _t0=new Date();
+let dsel=ymd(_t0),dcy=_t0.getFullYear(),dcm=_t0.getMonth(),diaryEdit={},diaryOpen=new Set(),diaryNew={}; // diaryNew：每一天还没保存的草稿
+function resetDiary(){const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.getMonth();diaryEdit={};diaryOpen.clear();diaryNew={}}
 const wd=s=>{const [a,b,c]=s.split('-').map(Number);return '周'+'日一二三四五六'[new Date(a,b-1,c).getDay()]};
-function toggleWide(key){diaryOpen.has(key)?diaryOpen.delete(key):diaryOpen.add(key);renderDiary()}
-function editBox(st,key,onSave,onCancel){ // 新建 / 编辑用的方框
-  const wide=diaryOpen.has(key),box=h('div','card dbox'+(wide?' wide':'')),top=h('div','dtop');
-  const di=h('input');di.type='date';di.value=st.date;di.onchange=()=>{st.date=di.value};
-  const sel=h('select');[['0','🔒 仅自己可见'],['1','🌐 所有人可见']].forEach(([v,t])=>{const o=h('option','',t);o.value=v;sel.appendChild(o)});
-  sel.value=st.pub?'1':'0';sel.onchange=()=>{st.pub=sel.value==='1'};
-  top.append(di,sel);
-  const ta=h('textarea');ta.rows=wide?14:5;ta.placeholder='正文占位';ta.value=st.body;ta.oninput=()=>{st.body=ta.value};
+function toggleWide(key){diaryOpen.has(key)?diaryOpen.delete(key):diaryOpen.add(key);renderDiary()} // 「扩展」：写字的区域变高 / 长日记展开全文
+function editBox(st,key,onSave,onCancel){ // 写日记 / 修改日记
+  const wide=diaryOpen.has(key),box=h('div','card dbox'),top=h('div','dtop'),sel=h('select');
+  [['0','🔒 仅自己可见'],['1','🌐 所有人可见']].forEach(([v,t])=>{const o=h('option','',t);o.value=v;sel.appendChild(o)});
+  sel.value=st.pub?'1':'0';sel.onchange=()=>{st.pub=sel.value==='1'};top.style.gridTemplateColumns='1fr';top.append(sel);
+  const ta=h('textarea');ta.rows=wide?16:6;ta.placeholder='正文占位';ta.value=st.body;ta.oninput=()=>{st.body=ta.value};
   const bar=h('div','dbar'),ex=h('button','btn ghost',wide?'收起':'扩展'),sv=h('button','btn','保存');
   ex.onclick=()=>toggleWide(key);sv.onclick=onSave;bar.append(ex,sv);
   if(onCancel){const c=h('button','btn ghost','取消');c.onclick=onCancel;bar.append(c)}
   box.append(top,ta,bar);return box;
 }
-function readBox(e){ // 已保存的方框
+function readBox(e){ // 已保存的日记
   const key='e'+e.id,wide=diaryOpen.has(key),long=e.body.length>140||e.body.split('\n').length>5;
-  const box=h('div','card dbox'+(wide?' wide':'')),top=h('div','row'),l=h('div');
-  l.append(h('b','',e.date+' · '+wd(e.date)));
-  if(!mine(e))l.append(h('span','ph',' · '+e.owner));
-  l.append(h('span','tag',e.pub?'🌐 所有人可见':'🔒 仅自己可见'));
+  const box=h('div','card dbox'),top=h('div','row'),l=h('div');
+  if(!mine(e))l.append(h('b','',e.owner));
+  l.append(h('span','tag',e.pub?'🌐 所有人可见':'🔒 仅自己可见'),h('span','ph',' · '+fmtT(e.created)));
   const s=h('span','ctl');
-  if(mine(e))s.append(xbtn(()=>{diaryEdit[e.id]={date:e.date,body:e.body,pub:e.pub};renderDiary()},'✎','编辑'));
+  if(mine(e))s.append(xbtn(()=>{diaryEdit[e.id]={body:e.body,pub:e.pub};renderDiary()},'✎','编辑'));
   if(mine(e)||admin)s.append(xbtn(()=>delDiary(e)));
   top.append(l,s);
   box.append(top,h('div','ph logtxt dbody'+(long&&!wide?' clamp':''),e.body));
   if(long||wide){const ex=h('button','btn ghost sm',wide?'收起':'扩展');ex.onclick=()=>toggleWide(key);box.append(ex)}
   return box;
 }
+function renderMini(){ // 右边的小日历：有日记（自己的或别人公开的）的日子显示一个点
+  $('dym').textContent=dcy+' 年 '+(dcm+1)+' 月';
+  const c=$('dcal');c.innerHTML='';
+  '日一二三四五六'.split('').forEach(w=>c.appendChild(h('div','wd',w)));
+  const first=new Date(dcy,dcm,1).getDay(),days=new Date(dcy,dcm+1,0).getDate(),has=new Set(D.diary.map(e=>e.date)),today=ymd(new Date());
+  for(let i=0;i<first;i++)c.appendChild(document.createElement('span'));
+  for(let d=1;d<=days;d++){
+    const key=dcy+'-'+pad(dcm+1)+'-'+pad(d),b=h('button','',d);
+    if(key===today)b.classList.add('today');
+    if(key===dsel)b.classList.add('sel');
+    if(has.has(key))b.classList.add('has');
+    b.onclick=()=>{dsel=key;renderDiary()};c.appendChild(b);
+  }
+}
 function renderDiary(){
-  const g=$('dg');g.innerHTML='';const nd=D.diary.filter(x=>x.draft).length;
-  D.diary.forEach(x=>{
-    if(x.draft)g.appendChild(editBox(x,x.k,()=>saveDraft(x),nd>1?()=>{D.diary=D.diary.filter(y=>y!==x);renderDiary()}:null));
-    else if(diaryEdit[x.id])g.appendChild(editBox(diaryEdit[x.id],'e'+x.id,()=>saveEdit(x),()=>{delete diaryEdit[x.id];renderDiary()}));
-    else g.appendChild(readBox(x));
-  });
+  renderMini();
+  const day=dsel,g=$('dg');g.innerHTML='';
+  $('dday').textContent=day+' · '+wd(day);
+  const mineL=D.diary.filter(e=>e.date===day&&mine(e)),others=D.diary.filter(e=>e.date===day&&!mine(e));
+  $('dsub').textContent=mineL.length?'':'这一天你还没有写日记';
+  mineL.forEach(e=>g.appendChild(diaryEdit[e.id]?editBox(diaryEdit[e.id],'e'+e.id,()=>saveEdit(e),()=>{delete diaryEdit[e.id];renderDiary()}):readBox(e)));
+  if(!mineL.length){const st=diaryNew[day]||(diaryNew[day]={body:'',pub:false});g.appendChild(editBox(st,'n'+day,()=>saveNew(day),null))} // 这一天还没有日记：显示空白的写字区域
+  if(others.length){g.appendChild(h('div','ph','其他人公开的日记'));others.forEach(e=>g.appendChild(readBox(e)))}
 }
 const diaryErr=e=>fail(/limit reached/i.test(e.message)?new Error('日记数量已达上限（500 篇）'):e);
-async function saveDraft(dr){
-  const body=dr.body.trim();if(!body){alert('请先写点内容');return}if(!dr.date){alert('请选择日期');return}
-  try{const saved=diaryNorm(await q(sb.from('diary_entries').insert({entry_date:dr.date,body,is_public:dr.pub}).select().single()));
-    const i=D.diary.indexOf(dr);if(i>=0)D.diary[i]=saved;else D.diary.unshift(saved); // 原地变成已保存的日记
-    if(diaryOpen.delete(dr.k))diaryOpen.add('e'+saved.id); // 展开状态也保留
-    renderDiary()}catch(e){diaryErr(e)}
+async function saveNew(day){
+  const st=diaryNew[day],body=st.body.trim();if(!body){alert('请先写点内容');return}
+  try{const e=diaryNorm(await q(sb.from('diary_entries').insert({entry_date:day,body,is_public:st.pub}).select().single()));
+    D.diary.push(e);delete diaryNew[day];if(diaryOpen.delete('n'+day))diaryOpen.add('e'+e.id); // 空白的写字区域原地变成这一天的日记
+    renderDiary()}catch(err){diaryErr(err)}
 }
 async function saveEdit(e){
-  const st=diaryEdit[e.id],body=st.body.trim();if(!body){alert('正文不能为空');return}if(!st.date){alert('请选择日期');return}
-  try{const r=diaryNorm(await q(sb.from('diary_entries').update({entry_date:st.date,body,is_public:st.pub}).eq('id',e.id).select().single()));
+  const st=diaryEdit[e.id],body=st.body.trim();if(!body){alert('正文不能为空');return}
+  try{const r=diaryNorm(await q(sb.from('diary_entries').update({body,is_public:st.pub}).eq('id',e.id).select().single()));
     D.diary=D.diary.map(x=>x.id===e.id?r:x);delete diaryEdit[e.id];renderDiary()}catch(err){fail(err)}
 }
 async function delDiary(e){
-  if(!confirm('确定删除这个方框？'))return;
+  if(!confirm('确定删除这篇日记？'))return;
   try{const d=await q(sb.from('diary_entries').delete().eq('id',e.id).select());if(!d.length)throw new Error('无权删除，或内容已被删除');
     D.diary=D.diary.filter(x=>x.id!==e.id);delete diaryEdit[e.id];diaryOpen.delete('e'+e.id);renderDiary()}catch(err){fail(err)}
 }
-async function reloadDiary(){ // 已有方框的位置不变；别人新发的公开日记插在最前面（空白方框之后）
-  await loadProfiles();
-  const rows=(await q(sb.from('diary_entries').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}))).map(diaryNorm);
-  const byId=new Map(rows.map(r=>[r.id,r])),kept=D.diary.filter(x=>x.draft||byId.has(x.id)).map(x=>x.draft?x:byId.get(x.id));
-  const known=new Set(kept.filter(x=>!x.draft).map(x=>x.id)),fresh=rows.filter(r=>!known.has(r.id));
-  let n=0;while(n<kept.length&&kept[n].draft)n++;
-  D.diary=[...kept.slice(0,n),...fresh,...kept.slice(n)];renderDiary();
-}
-$('dadd').onclick=()=>{D.diary.unshift(newDraft());renderDiary()};
+async function reloadDiary(){await loadProfiles();D.diary=(await q(sb.from('diary_entries').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}))).map(diaryNorm);renderDiary()}
+$('dpm').onclick=()=>{dcm--;if(dcm<0){dcm=11;dcy--}renderMini()};
+$('dnm').onclick=()=>{dcm++;if(dcm>11){dcm=0;dcy++}renderMini()};
+$('dtd').onclick=()=>{const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.getMonth();renderDiary()};
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
