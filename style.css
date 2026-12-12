@@ -201,3 +201,11 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .dotdemo{display:inline-block;position:relative;width:8px;height:8px;vertical-align:middle}
 .dotdemo::after{left:0;bottom:1px;margin-left:0;width:7px;height:7px}
 @media (max-width:640px){.dlay{grid-template-columns:1fr}.dright{position:static;order:-1}}
+
+/* memo (备忘录) */
+.mtask{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
+.cbx{width:20px;height:20px;border:2px solid var(--mute);border-radius:5px;background:none;cursor:pointer;padding:0;line-height:1;font-size:14px;font-weight:700;color:var(--acc-ink);flex:none}
+.cbx.on{background:var(--acc);border-color:var(--acc)}
+.cbx:disabled{cursor:default;opacity:.7}
+.mtx{word-break:break-word}
+.mtx.done{color:var(--mute)}

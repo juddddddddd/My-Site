@@ -213,6 +213,20 @@
     <div id="pstL" class="list"></div>
   </section>
 
+  <section id="memo">
+    <div class="card">
+      <b>任务清单</b>
+      <div class="send" style="margin:10px 0"><input id="mti" placeholder="添加一个任务占位" maxlength="200"><select id="mtv" style="width:auto"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select><button class="btn" id="mtb">添加</button></div>
+      <div id="mtl" class="list"></div>
+    </div>
+    <div class="card">
+      <b>笔记</b>
+      <textarea id="mni" rows="3" placeholder="写一条笔记占位" maxlength="2000"></textarea>
+      <div class="send" style="margin:10px 0"><select id="mnv" style="width:auto"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select><button class="btn" id="mnb">发布</button></div>
+      <div id="mnl" class="list"></div>
+    </div>
+  </section>
+
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
@@ -222,6 +236,7 @@
     <button class="ditem" data-t="feed"><span class="ic">✨</span>动态</button>
     <button class="ditem" data-t="clock"><span class="ic">🌍</span>世界时钟</button>
     <button class="ditem" data-t="farm"><span class="ic">🌱</span>种菜</button>
+    <button class="ditem" data-t="memo"><span class="ic">📒</span>备忘录</button>
     <button class="ditem" data-t="log"><span class="ic">📋</span>更新日志</button>
   </aside>
 
@@ -359,7 +374,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -806,7 +821,7 @@ $('dtd').onclick=()=>{const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.g
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
@@ -815,8 +830,9 @@ async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.a
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
 async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();renderCal();renderStatus()}
-const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed};
-async function markSeen(p){unread.delete(p);renderDots();try{await (p==='feed'?q(sb.rpc('feed_mark_seen')):q(sb.rpc('mark_seen',{p})))}catch(e){}} // 动态有自己的已读记录
+const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo};
+const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen'}; // 动态、备忘录有自己的已读记录
+async function markSeen(p){unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
 async function openPage(p){
   if(!uid||!RELOAD[p])return; // 世界时钟这类没有「新内容」提示的页面，不需要标记已读
   if(ALWAYS.has(p)||unread.has(p)){try{await RELOAD[p]()}catch(e){return}} // 有新内容的页面，先刷新再标记已读
@@ -827,7 +843,8 @@ async function pollDots(){
   try{
     unread=new Set((await q(sb.rpc('unread_pages'))).map(r=>r.page));
     try{const fb=(curPage==='farm'&&farm)?farm.badges:await q(sb.rpc('farm_badges'));if(fb.task||fb.rank||fb.msg)unread.add('farm')}catch(e){}
-    try{if(await q(sb.rpc('feed_badge')))unread.add('feed')}catch(e){} // 动态：别人发了新帖子/评论 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
+    try{if(await q(sb.rpc('feed_badge')))unread.add('feed')}catch(e){} // 动态：别人发了新帖子/评论
+    try{if(await q(sb.rpc('memo_badge')))unread.add('memo')}catch(e){} // 备忘录：别人发布/修改了可见的任务或笔记 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
     if(unread.has(curPage))await openPage(curPage); // 正在看的页面有新内容：直接刷新并标记已读，不亮红点
     renderDots();
   }catch(e){}
@@ -1150,7 +1167,80 @@ async function delComment(p,c){
 }
 $('pstB').onclick=postFeed;
 
-function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed()}
+/* ---- 备忘录（上：任务清单，下：笔记）：可选「所有人可见 / 仅自己可见」；发布人可修改、删除自己的；管理员可删除公开的 ---- */
+let MT=[],MN=[],memoEdit=null,memoBusy=false; // memoEdit：正在编辑的那一条 {kind:'task'|'note',id,body,pub}
+function resetMemo(){MT=[];MN=[];memoEdit=null;$('mti').value='';$('mni').value=''}
+const memoNorm=r=>({id:r.id,uid:r.user_id,owner:nameOf(r.user_id),body:r.body,pub:!!r.is_public,done:!!r.done,created:r.created_at});
+async function reloadMemo(){
+  await loadProfiles();
+  const [t,n]=await Promise.all([q(sb.from('memo_tasks').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('memo_notes').select('*').order('created_at',{ascending:false}).limit(200))]);
+  MT=t.map(memoNorm);MN=n.map(memoNorm);renderMemo();
+}
+const MEMO_TBL={task:'memo_tasks',note:'memo_notes'},visTag=x=>h('span','tag',x.pub?'🌐 所有人可见':'🔒 仅自己可见');
+function memoEditing(kind,x){return memoEdit&&memoEdit.kind===kind&&memoEdit.id===x.id}
+function memoForm(kind){ // 修改表单：内容 + 可见范围
+  const e=memoEdit,box=h('div','tedit'),sel=h('select'),bar=h('div','send'),sv=h('button','btn sm','保存'),cn=h('button','btn ghost sm','取消');
+  const f=kind==='task'?h('input'):h('textarea');
+  if(kind==='note')f.rows=4;else f.maxLength=200;
+  f.value=e.body;f.oninput=()=>{e.body=f.value};
+  [['0','🔒 仅自己可见'],['1','🌐 所有人可见']].forEach(([v,t])=>{const o=h('option','',t);o.value=v;sel.appendChild(o)});
+  sel.value=e.pub?'1':'0';sel.onchange=()=>{e.pub=sel.value==='1'};
+  sv.onclick=()=>saveMemo(kind);cn.onclick=()=>{memoEdit=null;renderMemo()};
+  if(kind==='task')f.onkeydown=ev=>{if(ev.key==='Enter')saveMemo(kind)};
+  bar.append(sv,cn);box.append(f,sel,bar);return box;
+}
+function renderMemo(){
+  const tl=$('mtl');tl.innerHTML='';
+  if(!MT.length)tl.appendChild(h('div','ph','暂无任务占位'));
+  MT.forEach(t=>{
+    const r=h('div','row sep');
+    if(memoEditing('task',t)){r.append(memoForm('task'));tl.appendChild(r);return}
+    const l=h('div','mtask'),cb=h('button','cbx'+(t.done?' on':''),t.done?'✓':''); // 最左侧的小方框：点击打钩 = 完成
+    cb.disabled=t.uid!==uid;cb.title=t.uid===uid?(t.done?'点击取消完成':'点击标记完成'):'只有发布人可以打钩';cb.onclick=()=>toggleTask(t);
+    l.append(cb,h('span','mtx'+(t.done?' done':''),t.body)); // 完成后任务内容变灰
+    if(t.uid!==uid)l.append(h('span','ph',' · '+t.owner));
+    l.append(visTag(t));
+    const s=h('span','ctl');
+    if(t.uid===uid)s.append(xbtn(()=>{memoEdit={kind:'task',id:t.id,body:t.body,pub:t.pub};renderMemo()},'✎','编辑'));
+    if(t.uid===uid||(admin&&t.pub))s.append(xbtn(()=>delMemo('task',t)));
+    r.append(l,s);tl.appendChild(r);
+  });
+  const nl=$('mnl');nl.innerHTML='';
+  if(!MN.length)nl.appendChild(h('div','ph','暂无笔记占位'));
+  MN.forEach(n=>{
+    const r=h('div','sep');
+    if(memoEditing('note',n)){r.append(memoForm('note'));nl.appendChild(r);return}
+    const top=h('div','row'),l=h('div'),s=h('span','ctl');
+    if(n.uid!==uid)l.append(h('b','',n.owner));
+    l.append(visTag(n),h('span','ph',' · '+fmtT(n.created)));
+    if(n.uid===uid)s.append(xbtn(()=>{memoEdit={kind:'note',id:n.id,body:n.body,pub:n.pub};renderMemo()},'✎','编辑'));
+    if(n.uid===uid||(admin&&n.pub))s.append(xbtn(()=>delMemo('note',n)));
+    top.append(l,s);r.append(top,h('div','logtxt',n.body));nl.appendChild(r);
+  });
+}
+async function addMemo(kind){
+  const inp=$(kind==='task'?'mti':'mni'),v=inp.value.trim();if(!v||memoBusy)return;memoBusy=true;
+  try{const r=memoNorm(await q(sb.from(MEMO_TBL[kind]).insert({body:v,is_public:$(kind==='task'?'mtv':'mnv').value==='1'}).select().single()));
+    r.owner=user;(kind==='task'?MT:MN).unshift(r);inp.value='';renderMemo()}
+  catch(e){fail(e)}finally{memoBusy=false}
+}
+async function toggleTask(t){
+  if(t.uid!==uid||memoBusy)return;memoBusy=true;
+  try{await q(sb.from('memo_tasks').update({done:!t.done}).eq('id',t.id).select().single());t.done=!t.done;renderMemo()}catch(e){fail(e)}finally{memoBusy=false}
+}
+async function saveMemo(kind){
+  const e=memoEdit,body=e.body.trim();if(!body){alert('内容不能为空');return}
+  try{const r=await q(sb.from(MEMO_TBL[kind]).update({body,is_public:e.pub}).eq('id',e.id).select().single());
+    const x=(kind==='task'?MT:MN).find(y=>y.id===e.id);x.body=r.body;x.pub=!!r.is_public;memoEdit=null;renderMemo()}catch(err){fail(err)}
+}
+async function delMemo(kind,x){
+  if(!confirm(kind==='task'?'确定删除这个任务？':'确定删除这条笔记？'))return;
+  try{const d=await q(sb.from(MEMO_TBL[kind]).delete().eq('id',x.id).select());if(!d.length)throw new Error('无权删除，或已被删除');
+    if(kind==='task')MT=MT.filter(y=>y.id!==x.id);else MN=MN.filter(y=>y.id!==x.id);if(memoEdit&&memoEdit.id===x.id&&memoEdit.kind===kind)memoEdit=null;renderMemo()}catch(e){fail(e)}
+}
+$('mtb').onclick=()=>addMemo('task');$('mti').onkeydown=e=>{if(e.key==='Enter')addMemo('task')};$('mnb').onclick=()=>addMemo('note');
+
+function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed();renderMemo()}
 $('sd').value=ymd(now);
 renderAll();
 </script>
