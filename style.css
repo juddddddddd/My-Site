@@ -209,3 +209,34 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .cbx:disabled{cursor:default;opacity:.7}
 .mtx{word-break:break-word}
 .mtx.done{color:var(--mute)}
+
+/* map (地图) */
+.mapwrap{border-radius:12px;overflow:hidden;line-height:0}
+#mapsvg{display:block;width:100%;height:auto}
+#mapsvg.placing{cursor:crosshair}
+#mapsvg .sea{fill:#d9eaf7}
+#mapsvg .land{fill:#9bc09b;stroke:#6d986d;stroke-width:.25}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mapsvg .sea{fill:#1d2b3a}:root:not([data-theme="light"]) #mapsvg .land{fill:#3f5a47;stroke:#5a7a62}}
+:root[data-theme="dark"] #mapsvg .sea{fill:#1d2b3a}:root[data-theme="dark"] #mapsvg .land{fill:#3f5a47;stroke:#5a7a62}
+.pin{cursor:pointer}
+.pin .hit{fill:transparent}
+.pin .pb{stroke:#fff;stroke-width:.6}
+.pin.want .pb{fill:#f08c00}
+.pin.been .pb{fill:#2f9e44}
+.pin.pick .pb{fill:#e5484d;stroke-dasharray:1.2 .8}
+.pin .pd{fill:#fff}
+.pin.sel .pb{stroke:#111;stroke-width:1}
+.plabel rect{fill:#fff;stroke:#444;stroke-width:.3;opacity:.97}
+.plabel text{fill:#222;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.maplegend{margin-top:8px}
+.lg{display:inline-flex;align-items:center;gap:4px;margin-right:14px}
+.lgdot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.lgdot.want{background:#f08c00}.lgdot.been{background:#2f9e44}.lgdot.pick{background:#e5484d}
+.mapform{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.mpd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mpd input,.mpd select{width:auto;min-width:80px}
+.mapcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.plc{cursor:pointer;padding:8px;border-radius:8px}
+.plc.on{background:var(--soft)}
+.plcd{margin-top:4px;font-size:13px}
+@media (max-width:640px){.mapcols{grid-template-columns:1fr}}

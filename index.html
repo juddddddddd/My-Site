@@ -227,6 +227,33 @@
     </div>
   </section>
 
+  <section id="map">
+    <div class="card">
+      <div class="row"><b>世界地图</b><button class="btn sm" id="mpa">＋ 新建大头针</button></div>
+      <div class="ph" style="margin:4px 0 8px">单击大头针，在旁边显示地名。</div>
+      <div class="mapwrap">
+        <svg id="mapsvg" viewBox="0 4 360 146" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界地图">
+          <rect class="sea" x="0" y="4" width="360" height="146"/>
+          <path class="land" d="M112.2 143.8L114.9 144.7L110.8 145.5L105.3 142.8L108.9 144.1L110.7 142.5L111.7 143.1ZM325.4 130.8L328.3 130.9L327.9 133.2L326 133.5L324.7 130.7ZM353 130.9L354.2 131.3L352.7 133.4L353.1 133.9L351.5 134.2L350.6 135.9L349.3 136.6L346.7 136.2L347 135.1L350.5 133L352.8 130.5ZM354.6 126.2L356.8 127.9L358.5 127.7L358 129.2L357.2 129.1L355.2 131.7L354.7 131.3L354.9 129.9L353.8 129.5L354.7 127.4L352.6 124.5L354.3 125.3ZM230.1 103.6L230.4 105.7L229.7 105.7L227.1 114.9L225.4 115.6L223.8 114.5L223.3 112.1L224.4 110.1L224 107.4L224.4 106.2L227.7 104.6L229.2 102L229.8 102.9ZM323.6 103.8L323.9 104.5L324.6 104.2L325.4 105L326.4 109L328.8 110.4L329.7 112.3L330.7 112.4L330.9 113.5L332.9 115.3L333.6 118.1L332.9 121.6L331 124.3L330 127.4L326.3 129L324.9 128.4L325 127.9L323.6 128.8L320.6 128L319.6 126.1L318.1 125.6L318.2 124.4L316.8 125.3L317.8 122.9L316 124.9L314.3 122.6L311.3 121.5L306.1 122.2L304.2 123L303.7 123.9L299.9 124L298 125.1L296.6 125L295 124.2L295.8 122.2L293.3 116.1L293.8 116.5L293.4 115.6L294.2 116.3L293.4 114.4L294.1 111.8L294.2 112.5L296.7 110.7L300.9 109.7L303 106.4L303.9 107.1L303.5 106.6L305.7 104.2L307.1 103.8L309.6 105L310.6 102.5L312.6 102.1L311.8 101.3L315.3 102.2L316.5 101.9L317 102.4L315.5 105L320.2 107.7L321.7 105L322.1 101L322.5 100.7L323.6 103.4ZM288.6 96.8L290.8 96.5L295.7 98.4L294.6 98.8L286.5 97.4L285.4 96.9L286.1 95.9L288.5 96.4ZM332 95.5L329.7 96.3L328.4 95.4L330.1 95L330.8 95.5L331.5 94.2L332.3 94.9ZM314.1 91.2L314.4 92.8L315.5 93.4L316.3 92.3L318.3 91.7L324.6 93.9L326 95.5L327.6 96.1L327.2 97.4L328.7 99.1L330.8 100.3L327.9 100.1L326 98.1L324.7 97.6L322.6 99.3L319.1 98.1L317.6 98.4L318.7 97.3L317.9 95.4L313.7 93.5L313 94.1L312 92.8L313.7 92.2L312.2 92.2L310.5 90.9L312.4 90.4L314 90.8ZM305.2 88.6L303.7 89.8L300.2 89.8L300.9 91.4L303.3 90.6L301.5 91.9L303.2 95.3L302.2 95.3L302.7 94.5L301.5 94.6L301 92.6L300.3 92.9L300.4 95.5L299.4 95.4L299.5 93.5L298.8 92.8L300 89.4L300.9 88.7L304.1 89.1L305.1 88.4ZM285.8 95.9L284.7 95.9L282.6 94.2L275.3 84.5L277.5 84.8L280.6 87.9L282.5 88.6L283.8 89.9L283.4 90.7L286.1 93.1L285.9 94.3ZM297.9 88.2L299 89.1L297.8 89.2L296.1 94L294.9 94.1L293.3 93.1L290.2 92.9L289.1 88.7L293 86.9L296.7 83.1L299.2 84.6L297.3 86.8L298 87.7ZM306.4 81.6L306.5 82.8L306.2 83.7L305.8 82.7L305.4 83.2L305.4 84.4L304.2 83.8L303.6 82.2L301.9 82.8L303.5 81.3L303.8 81.8L305.5 81L305.4 80.2L306.3 81.2ZM261.2 83.8L260.3 84L259.9 83.2L260.1 80.2L261.8 82.5L261.6 83.5ZM301.3 71.5L302.2 71.5L302.5 72.9L301.7 74.1L301.7 75.7L304 76.2L304.1 77.5L302.9 76.4L300.6 76.1L301 75.5L300.1 75L299.9 73.6L300.3 74L300.7 71.5ZM107.4 70.1L110 70.4L111.7 71.4L109.3 71.6L108.6 72.4L105.5 71.7L107.7 71.3L106.8 70.1ZM290.3 71.3L288.7 71.5L288.6 70.6L290.8 69.9L290.6 70.7ZM100.3 67.2L105.8 69.7L105 70.1L102.2 70.1L102.9 69.6L101.3 68.4L98.2 67.4L95 68.1L96.7 67L99.4 66.9ZM301.2 67.2L300.7 68L300.1 66.4L301.5 64.7L301.8 65.6ZM195.5 51.8L195.1 53.4L192.4 52.4L192.6 51.9L194.8 51.9ZM189.2 48.8L189.7 50.8L188.4 50.8L188.2 49L188.7 49.1ZM321 52.9L320.3 54.9L317.2 55.4L315.8 56.5L315.1 55.4L311 56.1L312 56.9L310.7 59L309.4 56.7L312.6 54.6L315.7 54.5L316.7 52.7L317.4 53.2L319.4 51.8L320.3 48.8L321.4 48.6L321.9 50L321 51.8ZM323.9 45.8L325.3 45.6L325.5 46.7L324.1 47L323.2 48L321.6 47.3L321.1 48.4L320 48.4L319.8 47.4L321.4 46.6L322 44.4L323.1 45.5ZM56.5 41.5L51.9 40L51.6 39.2L54.2 39.7L56.1 40.9ZM123.9 39.3L123.2 40.2L126.5 40.8L126.2 41.5L126.9 41.3L127.4 42.5L126.9 43.3L125.8 43.2L125.8 42.2L124.6 43.1L124 43.1L124.7 42.6L123.7 42.4L120.7 42.4L120.8 41.5L122.6 39.3L124.4 38.7ZM323.6 39.3L324.7 41L323.2 40.7L322.6 42.1L323.5 43.9L322.7 43.3L322.1 44L321.7 36.7L322.7 35.6L323.2 38.2ZM173.2 37.7L170 38.2L170.8 37.1L170.3 36.1L173.3 34.8L174.3 35.4L174 36.8ZM177 31.4L175.9 32.4L178 32.3L176.9 34L177.9 34.1L180.5 37.1L181.7 37.3L181 38.2L181.4 38.7L174.8 40L174.2 39.8L176.6 38.6L174.7 38L175.8 37.7L175.4 36.5L176.9 36.6L177.1 36L175.2 35.2L175 34.2L174.4 34.7L173.8 33.2L175 31.4L175.8 31.4ZM94.8 24.3L99.9 26.3L96.9 25.9L94.5 26.9L94.1 26.4L92.8 26.5L93.6 26L94.1 24.3ZM165.5 23.5L165.3 24.2L166.4 24.9L161.3 26.5L157.2 26L158.2 25.6L156 25.1L157.8 24.6L155.7 24.4L156.3 23.7L159.4 24.3L163.8 23.5ZM0 21L5.1 22.8L5.7 23.7L5.4 22.9L8.1 23.1L10.1 24L7.5 24.6L7 25.7L1.6 24.6L1.3 23.9L0.1 24.1L0.6 24.6L-0 25L-2.6 25.4L-0.6 27L-0.8 27.7L-6.3 28.3L-9.7 30.1L-11.1 29.4L-16.5 30.1L-18 31.8L-16.8 32.4L-16.9 33.8L-17.9 33.9L-18.3 34.7L-17.9 35.1L-19.6 35.7L-20 36.8L-21.5 37L-21.8 38.1L-23.2 39L-24.6 34.6L-24.1 33.2L-23.2 32.2L-21.6 31.9L-16.3 28.9L-15.5 27.4L-19.9 29.5L-20.7 28.2L-23.3 28.6L-25.8 30.2L-25 30.9L-28.7 31.2L-28.7 30.5L-30.2 30.3L-37.8 31L-44.9 35.3L-41.8 36.2L-40.1 35.8L-38.7 36.9L-38.6 37.8L-39.9 41.6L-41.8 43.7L-45.1 46.6L-46.5 47.2L-47.7 46.7L-52.5 50.2L-50.5 53.2L-50.9 54.9L-53.5 55.6L-53.9 53.3L-53.1 53.1L-55.3 51.9L-54.7 50.4L-55.7 50.1L-58.9 51.1L-57.8 49.6L-58.4 49.1L-62 50.8L-62.5 51.3L-61.1 52.6L-57.6 52.5L-57.5 53.1L-58.9 53.3L-60.8 55.1L-59.8 55.6L-58.1 58.3L-58.7 59.3L-57.9 60.2L-58.3 61.8L-61.3 65.5L-64.1 67.2L-69.2 68.6L-69.6 69.7L-70.1 69.7L-70.1 68.6L-71.5 68.3L-74.1 70.2L-74.3 70.9L-71.1 74.7L-70.7 76.6L-70.8 78.3L-74.8 81.4L-74.9 80.1L-76.5 79.4L-77.4 77.8L-79.2 77.4L-79 76.6L-79.9 76.6L-80.8 80.8L-77 84.5L-75.8 88.7L-78.6 87.2L-79.9 83.5L-81.5 81.6L-81.7 82.2L-81.2 78.6L-82.8 73.1L-84.6 74.3L-85.8 74L-85.7 71.8L-88.6 67.2L-89.5 67.2L-89.7 68.2L-93 68.5L-93.5 69.8L-97.8 73.4L-99.7 74.1L-100.1 79.6L-102.5 82L-106.5 74L-107.4 68.6L-109.5 69.1L-110.8 67.9L-110.7 67.2L-113.6 64.6L-118.5 64.9L-122.6 64.3L-123.5 62.9L-125.3 63.5L-128.5 62.1L-129.9 59.9L-132 60L-129.2 65.2L-129 64L-128.4 64.2L-128.2 66L-126 65.9L-123.6 63.6L-123.2 65.8L-121.3 66.4L-120.2 67.7L-122.2 69.8L-122.3 71.1L-124.7 72.8L-127.6 73.6L-127.8 74.4L-131.3 76L-136.5 77.4L-137.3 73.2L-140.9 68.7L-141.5 66.3L-145.4 61.9L-145.1 60.5L-146.1 62.4L-147.6 60.1L-144.3 66.1L-144.5 66.9L-143.1 68L-142.5 71.4L-140.7 74.1L-136.7 77.6L-137.3 78.3L-135.4 79.6L-128.9 78L-129 79.4L-132.3 85.8L-139.7 92.6L-140.8 94.7L-141.2 96.5L-140.6 96.8L-140.8 98.5L-139.5 100.8L-139.2 104.7L-140.5 106.7L-145.2 109.8L-144.5 114.1L-147.4 115.7L-147.8 118.8L-151.8 122.8L-154.2 123.9L-157.4 123.9L-160.4 124.8L-161.8 123.9L-161.8 121.7L-164.8 117.1L-165.7 112.1L-168.2 108.1L-168.2 105.8L-166.3 100.7L-168.1 95L-171.2 91.1L-170.2 86.9L-170.6 86.3L-171.5 85.2L-174.1 85.7L-175.7 83.7L-178.1 83.9L-182 85.3L-184.6 84.8L-187.5 85.7L-189 85.2L-192.4 82.7L-194.8 79.1L-196.6 77.8L-197.6 75.3L-196.5 73.9L-196.1 71.9L-197 68.1L-194.4 63.7L-189.6 60.1L-189.3 57.4L-186.9 55.9L-185.9 54.2L-182.2 54.8L-178.5 53.4L-170.5 52.6L-168.9 53.1L-169.7 56.2L-160.9 59.7L-159.9 59L-159.9 57.8L-158.5 57.2L-151.1 59.1L-149 58.4L-146.2 59L-144 55.4L-143.8 53.3L-147.5 53.9L-152.4 53.3L-153.7 51.8L-153.2 51L-153.8 50.5L-152.7 49.6L-151.2 49.5L-150.8 48.8L-148.9 48.9L-146.5 48L-141.7 49.1L-139.6 49L-138.3 48L-143.3 44.8L-140.9 42.7L-145 43.7L-143.7 44.9L-146.1 45.6L-147.5 44.7L-146.7 43.9L-149.3 43.4L-151.2 45.1L-152.3 47.4L-151.2 48.9L-153.6 49.8L-155.1 49.1L-156.3 49.3L-155.6 49.9L-156.1 50L-157.4 49.7L-156 52.3L-156.9 52.1L-156.8 53.6L-157.5 53.6L-160.6 49.7L-160.5 48.3L-166.9 44.3L-167.7 44.6L-167.4 45.9L-161.5 49.8L-163.1 49.6L-163.5 50.2L-162.9 51.1L-163.9 52L-164.6 50L-171.1 45.6L-173.5 46.9L-176.9 46.9L-177 48.1L-179.2 49L-180.3 50.7L-179.9 51.3L-182.1 53.3L-184.4 53.3L-185.4 54.1L-186.5 53.1L-188.9 53.1L-188.8 51.7L-189.5 51.3L-188.8 49.2L-189.4 47L-188 46.3L-181.9 46.6L-181.4 46L-181.2 44L-184.5 42L-184.6 41.3L-181.6 41.4L-181.9 40.2L-181 40.7L-178.7 39.9L-178.4 39.1L-176.2 38.4L-175.3 36.9L-171.9 36.5L-171.2 36L-171.9 34.5L-171.5 32.9L-169.4 32.3L-169.7 33.1L-169.1 33.5L-170.4 34.5L-169.1 36L-167.5 35.5L-165.9 36.2L-162.4 35.1L-160.3 35.6L-158.7 34.8L-158.4 32.6L-157.5 32.2L-155.9 33L-155.6 31.6L-156.7 30.8L-150.9 30L-151.9 29.5L-157.1 30.2L-158.7 29.3L-158.5 26.8L-154.6 24.9L-156.1 24L-157.8 24.3L-158.8 25L-158.6 25.6L-162.2 27.3L-162.9 28.7L-161.2 29.9L-163.2 31.3L-164.1 33.9L-167.1 34.6L-169.6 30.5L-171.6 31.7L-174.3 31.4L-175 28L-174.1 27.4L-169.5 25.5L-165.2 22.2L-160.8 20.2L-157 19.8L-155.5 19L-151.8 18.8L-148.7 19.5L-150 19.8L-148.9 20.4L-147.9 20.1L-139.7 22.1L-138.9 23.2L-140 23.7L-146.8 23.4L-145.2 24.1L-145.1 25.6L-143 26.1L-143.5 25.2L-142.8 24.9L-140.4 25.5L-139.6 25.2L-140.2 24.5L-137.9 23.5L-136 23.9L-135.5 23.2L-136.5 21.4L-133.7 21.8L-133.2 22.3L-134.4 22.4L-134.4 23L-133.7 23.3L-126.3 21.1L-125.5 21.2L-126.5 21.8L-121.2 21.1L-120.1 21.7L-118.9 21.1L-120 20.5L-119.4 20.1L-111.5 21.9L-110.8 21.4L-113.1 20.5L-113.3 19L-110.8 17.2L-107.4 17.2L-108.2 18.6L-107.2 19.6L-107.4 21L-106.3 21.6L-108.7 23.7L-107.6 23.8L-104.9 22.2L-105.5 21.7L-105.1 21L-106.4 20.4L-105.6 19.4L-106.9 18.6L-105.1 17.9L-105.3 17.2L-104.3 17.7L-104.7 18.7L-103.6 18.8L-104.1 18.1L-102.4 17.7L-98.5 18.3L-99.5 16.4L-93.2 16.1L-94 15.5L-92.8 14.9L-79.2 13.6L-75.6 12.3L-72.8 13.5L-68.9 13.3L-65.9 14.2L-70.6 15.8L-67 16L-66.5 16.7L-64.4 16.2L-56.8 17L-56.7 16.3L-53 16.4L-51.4 17L-50.9 17.6L-51.5 18L-48.7 19.2L-47.7 18.2L-40.1 18.5L-40.9 17.6L-39.5 17.2L-30.5 17.8L-27 19.2L-21 19.1L-20.2 19.5L-20.3 20.3L-19.1 20.6L-12.2 20.4L-10.4 21.3L-9.2 21L-10 20.3L-9.5 19.9L-1.4 20.6ZM360 21L365.1 22.8L365.7 23.7L365.4 22.9L368.1 23.1L370.1 24L367.5 24.6L367 25.7L361.6 24.6L361.3 23.9L360.1 24.1L360.6 24.6L360 25L357.4 25.4L359.4 27L359.2 27.7L353.7 28.3L350.3 30.1L348.9 29.4L343.5 30.1L342 31.8L343.2 32.4L343.1 33.8L342.1 33.9L341.7 34.7L342.1 35.1L340.4 35.7L340 36.8L338.5 37L338.2 38.1L336.8 39L335.4 34.6L335.9 33.2L336.8 32.2L338.4 31.9L343.7 28.9L344.5 27.4L340.1 29.5L339.3 28.2L336.7 28.6L334.2 30.2L335 30.9L331.3 31.2L331.3 30.5L329.8 30.3L322.2 31L315.1 35.3L318.2 36.2L319.9 35.8L321.3 36.9L321.4 37.8L320.1 41.6L318.2 43.7L314.9 46.6L313.5 47.2L312.3 46.7L307.5 50.2L309.5 53.2L309.1 54.9L306.5 55.6L306.1 53.3L306.9 53.1L304.7 51.9L305.3 50.4L304.3 50.1L301.1 51.1L302.2 49.6L301.6 49.1L298 50.8L297.5 51.3L298.9 52.6L302.4 52.5L302.5 53.1L301.1 53.3L299.2 55.1L300.2 55.6L301.9 58.3L301.3 59.3L302.1 60.2L301.7 61.8L298.7 65.5L295.9 67.2L290.8 68.6L290.4 69.7L289.9 69.7L289.9 68.6L288.5 68.3L285.9 70.2L285.7 70.9L288.9 74.7L289.3 76.6L289.2 78.3L285.2 81.4L285.1 80.1L283.5 79.4L282.6 77.8L280.8 77.4L281 76.6L280.1 76.6L279.2 80.8L283 84.5L284.2 88.7L281.4 87.2L280.1 83.5L278.5 81.6L278.3 82.2L278.8 78.6L277.2 73.1L275.4 74.3L274.2 74L274.3 71.8L271.4 67.2L270.5 67.2L270.3 68.2L267 68.5L266.5 69.8L262.2 73.4L260.3 74.1L259.9 79.6L257.5 82L253.5 74L252.6 68.6L250.5 69.1L249.2 67.9L249.3 67.2L246.4 64.6L241.5 64.9L237.4 64.3L236.5 62.9L234.7 63.5L231.5 62.1L230.1 59.9L228 60L230.8 65.2L231 64L231.6 64.2L231.8 66L234 65.9L236.4 63.6L236.8 65.8L238.7 66.4L239.8 67.7L237.8 69.8L237.7 71.1L235.3 72.8L232.4 73.6L232.2 74.4L228.7 76L223.5 77.4L222.7 73.2L219.1 68.7L218.5 66.3L214.6 61.9L214.9 60.5L213.9 62.4L212.4 60.1L215.7 66.1L215.5 66.9L216.9 68L217.5 71.4L219.3 74.1L223.3 77.6L222.7 78.3L224.6 79.6L231.1 78L231 79.4L227.7 85.8L220.3 92.6L219.2 94.7L218.8 96.5L219.4 96.8L219.2 98.5L220.5 100.8L220.8 104.7L219.5 106.7L214.8 109.8L215.5 114.1L212.6 115.7L212.2 118.8L208.2 122.8L205.8 123.9L202.6 123.9L199.6 124.8L198.2 123.9L198.2 121.7L195.2 117.1L194.3 112.1L191.8 108.1L191.8 105.8L193.7 100.7L191.9 95L188.8 91.1L189.8 86.9L189.4 86.3L188.5 85.2L185.9 85.7L184.3 83.7L181.9 83.9L178 85.3L175.4 84.8L172.5 85.7L171 85.2L167.6 82.7L165.2 79.1L163.4 77.8L162.4 75.3L163.5 73.9L163.9 71.9L163 68.1L165.6 63.7L170.4 60.1L170.7 57.4L173.1 55.9L174.1 54.2L177.8 54.8L181.5 53.4L189.5 52.6L191.1 53.1L190.3 56.2L199.1 59.7L200.1 59L200.1 57.8L201.5 57.2L208.9 59.1L211 58.4L213.8 59L216 55.4L216.2 53.3L212.5 53.9L207.6 53.3L206.3 51.8L206.8 51L206.2 50.5L207.3 49.6L208.8 49.5L209.2 48.8L211.1 48.9L213.5 48L218.3 49.1L220.4 49L221.7 48L216.7 44.8L219.1 42.7L215 43.7L216.3 44.9L213.9 45.6L212.5 44.7L213.3 43.9L210.7 43.4L208.8 45.1L207.7 47.4L208.8 48.9L206.4 49.8L204.9 49.1L203.7 49.3L204.4 49.9L203.9 50L202.6 49.7L204 52.3L203.1 52.1L203.2 53.6L202.5 53.6L199.4 49.7L199.5 48.3L193.1 44.3L192.3 44.6L192.6 45.9L198.5 49.8L196.9 49.6L196.5 50.2L197.1 51.1L196.1 52L195.4 50L188.9 45.6L186.5 46.9L183.1 46.9L183 48.1L180.8 49L179.7 50.7L180.1 51.3L177.9 53.3L175.6 53.3L174.6 54.1L173.5 53.1L171.1 53.1L171.2 51.7L170.5 51.3L171.2 49.2L170.6 47L172 46.3L178.1 46.6L178.6 46L178.8 44L175.5 42L175.4 41.3L178.4 41.4L178.1 40.2L179 40.7L181.3 39.9L181.6 39.1L183.8 38.4L184.7 36.9L188.1 36.5L188.8 36L188.1 34.5L188.5 32.9L190.6 32.3L190.3 33.1L190.9 33.5L189.6 34.5L190.9 36L192.5 35.5L194.1 36.2L197.6 35.1L199.7 35.6L201.3 34.8L201.6 32.6L202.5 32.2L204.1 33L204.4 31.6L203.3 30.8L209.1 30L208.1 29.5L202.9 30.2L201.3 29.3L201.5 26.8L205.4 24.9L203.9 24L202.2 24.3L201.2 25L201.4 25.6L197.8 27.3L197.1 28.7L198.8 29.9L196.8 31.3L195.9 33.9L192.9 34.6L190.4 30.5L188.4 31.7L185.7 31.4L185 28L185.9 27.4L190.5 25.5L194.8 22.2L199.2 20.2L203 19.8L204.5 19L208.2 18.8L211.3 19.5L210 19.8L211.1 20.4L212.1 20.1L220.3 22.1L221.1 23.2L220 23.7L213.2 23.4L214.8 24.1L214.9 25.6L217 26.1L216.5 25.2L217.2 24.9L219.6 25.5L220.4 25.2L219.8 24.5L222.1 23.5L224 23.9L224.5 23.2L223.5 21.4L226.3 21.8L226.8 22.3L225.6 22.4L225.6 23L226.3 23.3L233.7 21.1L234.5 21.2L233.5 21.8L238.8 21.1L239.9 21.7L241.1 21.1L240 20.5L240.6 20.1L248.5 21.9L249.2 21.4L246.9 20.5L246.7 19L249.2 17.2L252.6 17.2L251.8 18.6L252.8 19.6L252.6 21L253.7 21.6L251.3 23.7L252.4 23.8L255.1 22.2L254.5 21.7L254.9 21L253.6 20.4L254.4 19.4L253.1 18.6L254.9 17.9L254.7 17.2L255.7 17.7L255.3 18.7L256.4 18.8L255.9 18.1L257.6 17.7L261.5 18.3L260.5 16.4L266.8 16.1L266 15.5L267.2 14.9L280.8 13.6L284.4 12.3L287.2 13.5L291.1 13.3L294.1 14.2L289.4 15.8L293 16L293.5 16.7L295.6 16.2L303.2 17L303.3 16.3L307 16.4L308.6 17L309.1 17.6L308.5 18L311.3 19.2L312.3 18.2L319.9 18.5L319.1 17.6L320.5 17.2L329.5 17.8L333 19.2L339 19.1L339.8 19.5L339.7 20.3L340.9 20.6L347.8 20.4L349.6 21.3L350.8 21L350 20.3L350.5 19.9L358.6 20.6ZM84.4 20.9L80.2 20.6L81.8 19.9L83.7 20.5ZM89.5 20.5L89.5 21.5L90.8 20.7L92 21.4L91.7 22.1L92.7 22.8L94.4 21.2L94.5 20.1L97.4 20.3L98.7 20.8L98 21.9L98.7 22.4L96.7 23.6L94.2 23.4L92.7 25.2L86.8 28L85.8 29.1L85.3 31.1L86.8 31.2L87.7 32.9L89.1 32.7L95 34.7L97.7 34.9L97.9 36.7L100.1 38.8L101.4 37.4L100.2 35.3L103.5 33.5L101.5 31.2L102.7 30.1L101.9 27.7L106.2 27.6L108.6 28.9L110.4 28.9L110.7 31L112.3 31.8L115.4 29.7L118.6 33L118.2 33.7L122.7 35.4L124.2 36.7L124.3 37.9L120 39.8L113.6 39.8L108.9 43.2L111.3 41.7L114.9 40.8L115.8 41.3L114.9 41.9L115.5 43.8L118.5 44.1L119.5 43L120.2 44.1L114.6 46.5L113.9 46.4L113.8 45.5L115.6 44.7L112.9 44.9L109.3 47L110 48.4L106.3 49.1L108.1 49.1L106 49.2L105.1 51.1L104.5 50.5L104.9 51.6L104.1 52.8L103.6 50.9L103.7 51.9L103 51.8L103.7 52.1L104.3 54.4L98.7 58.6L99.9 63.1L99.6 64.8L98.3 64.1L97.1 60.9L95.9 59.9L94.9 60.4L93.6 59.6L90.8 59.7L90.8 60.7L89.8 60.9L86.2 60.3L83.4 61.7L82.6 62.6L82.1 67.6L83.7 70.7L85.6 71.9L88 71.3L89.2 70.7L89.7 69L92.9 68.5L91.1 74.1L95 74L96.6 74.7L96.2 78.9L98.6 81.2L100.4 80.4L103.2 81.4L105.1 78.9L106.6 78.8L108.2 77.6L108.9 77.9L108.1 78.6L108.3 80.9L109 80.1L108.6 79L109.8 78.6L110.1 77.8L111.8 79.4L115.1 79.9L118.1 79.3L117.3 79.6L117.6 80.1L119.2 80.6L119.3 81.4L120.9 82L122.9 84L126 84.2L128.7 85.8L130 88.3L129.6 90.1L131.4 90.2L131.4 91.2L132.2 90.6L135.1 91.6L135.4 92.7L140 92.9L142.8 94.8L144.4 95.1L145.3 97.3L144.9 99L141.3 103.1L140.7 107.9L139.1 111.9L138 113L135.4 113.4L132.4 114.9L131.5 115.9L131.1 118.7L126.2 124.4L123.8 124.9L121.6 123.9L123.2 126.9L122.3 128.2L120.8 128.7L117.7 128.8L117.9 130.7L117.3 131L114.9 131.1L115 132.1L116.5 132.6L114.8 133.5L114.4 135L112.7 135.6L112.4 136.3L114.4 137.2L114 138.1L110.9 140.7L111.8 142.4L109.2 142.9L108.6 143.9L105.1 142.3L104.4 138.7L105.9 136.9L104.4 136.6L105.3 135.8L105.6 134.1L106.8 134.5L107.3 132.4L106.6 132.1L106.3 133.4L105.7 133.2L106.8 129.3L106.4 127.2L108.6 122.4L109.8 109.8L109.6 108.3L108.5 107.4L104 104.6L100.2 97.2L98.7 96.1L98.6 94.7L100.2 92.7L99 92.2L99.1 91.1L99.9 89.2L101.1 88.6L102.9 86.2L101.8 81.7L100.4 81.1L99.5 81.9L100 82.5L99.1 82.8L98.9 82.2L96.5 81.6L95 79.9L94.9 80.4L94.3 80.1L94.3 78.9L92.5 76.7L88.8 76.1L85.3 73.8L83.4 74.3L76.5 71.7L74.5 70.1L74.7 68.6L74 67.2L70.7 64.4L70.7 63.6L67.8 61L66.1 58.4L65.2 58.2L65.3 59.8L70.6 66.6L70 67.2L67.8 65.3L67.7 64L64.9 62.3L65.8 61.4L64.5 60.4L62.7 57L59.4 55.4L55.6 49.7L56.1 44.5L55.3 41.8L56.9 42L57.4 42.9L57.2 41L52.6 39.2L52.2 37.7L50.9 37.2L45.9 31.9L32.9 29.1L31.8 29.3L32 30L28.3 30.8L29.4 28.7L26 30.6L26.7 31.1L25.8 31.9L21.6 34L15.2 35.6L22.3 32.4L23 31.1L18 31.3L18.1 30.4L16.2 30.2L13.9 28.5L15.4 26.9L19.2 26.2L18.5 25.6L19.2 25.2L15 25.6L11.9 24.3L15.5 23.4L18.3 23.9L13.2 21.6L18.1 19.7L23.4 18.6L43.5 21.1L50.2 19.8L50.9 20.2L51.9 19.5L54.2 20.5L55.6 19.8L55.7 20.6L58.5 20.2L64.8 21.1L66.1 21.6L64.7 22.1L70.1 22L71.1 22.6L72.2 22.1L71.2 21.7L71.8 21.3L73.9 21.2L78.5 22.4L81.6 22.2L81.4 21.6L82.3 21.4L83.9 21.8L83.9 22.7L85.8 20.9L83.5 19.9L83.6 18.8L84.8 18.1L87.1 18.7L88.5 19.8L87.6 20.3ZM65.8 16.9L65.3 17.3L68.9 17.5L70.1 17L71.8 18.3L72.3 17.9L71.6 16.9L73.5 16.9L74.6 17.3L75.5 19L79 20L77.3 20.5L77.9 20.9L77.6 21.2L74 20.8L66.7 21.5L62.7 20L67.6 19.6L62.1 19.5L61.6 19.1L63.9 18.7L60.6 18.4L62.1 17.3L64.8 16.7ZM103.7 16.9L100.2 17.2L99.2 16.3L101.9 16.3ZM93.4 16.8L94.2 17.5L95.1 16.7L97.7 16.2L99.4 17.3L99.2 17.9L102.2 17.2L112.1 19.9L113 20.8L111.2 21.3L118.1 23.1L116.1 25L113.3 23.6L112 23.7L111.9 24.3L114.7 25.6L115.3 26.6L115 27.3L111.2 26.3L113.8 28.1L109 27.1L105.2 25.3L101.4 25.4L102.1 24.7L106 24.5L107.1 22.3L101 19.8L98.7 20.3L90.5 19.2L91.5 18.8L90.1 18.8L89.8 17.8L90.6 16.9L94.2 16.2ZM79.6 16.2L82.6 16.2L81.9 17L83.5 17.4L83.3 18.3L80.7 18.6L77.5 17.5L79.6 17.3L78.5 16.6ZM86.8 17.2L84.6 17.9L84 16.6L85.5 15.9L89.5 16.1L88 17ZM59.5 18.6L56.9 19.1L54.1 18.1L56.1 16.3L55.1 15.7L58.5 15.6L64.5 16.5L59.5 18.2ZM325.1 14.4L324.3 15.2L319 15.4L317 14.7L317.5 14.1L321.5 13.9ZM81.5 13.3L82.3 13.7L81.8 15L79.1 14.9L79.1 14.4L77.5 14.4L77.4 13.7L81.4 13.4ZM71.8 13.8L74.1 14L73.7 15L66.3 15.6L68.2 14.8L62.3 14.8L64.6 13.5L70.9 14.5L69.5 13.6L71.4 13.3ZM237.5 19.3L231.6 18.5L232.4 17.2L234.4 16.4L233.5 16.2L235.9 15.4L235.6 14.9L248.2 13.1L248.9 13.5L248.2 13.8L238.5 15.7L235.4 17.6L235.6 18.5ZM85.3 12.9L88.4 13.2L90.8 14.4L99.9 14.7L100.2 15.1L98.1 15.6L91.9 15.6L87.6 15.2L87.1 14.1L82.9 13.2L83.3 12.8ZM63.8 12.4L62.9 13.5L60.1 13.9L57.1 13.9L62.4 12.5ZM79.9 11.7L74.8 11.6L75.8 11.3L74.5 10.7L79.2 11.2ZM285.1 11.7L279.4 12.1L282.1 10.7L285.4 11.3ZM198.3 10.3L201.5 11L199 11.4L197.1 13.2L195.9 13.2L193.8 12.6L194.7 12.3L190.4 10.3L197 9.9ZM205.4 9.6L207.4 9.9L205.9 10.5L200.1 10.4L197.4 9.7L202.9 9.3ZM279.9 11.1L275 11L271.2 9.7L275.9 8.7L280.2 10.2ZM93 10.3L94.2 10.7L89.2 11.8L87.1 11.7L86 11.2L86.9 10.6L83.3 9.8L85.3 8.8L87.6 8.7L92.2 9.7ZM111.5 6.9L118.1 7.6L112.3 8.5L114.5 8.5L108.8 10.2L103.1 10.7L104.5 10.8L103.8 11L104.6 11.5L100.2 12.8L102.1 13.2L93.9 13.7L90.4 13L92.2 12.8L91.7 12.1L95 12.5L92 11.6L94.9 10.7L93.1 9.7L98.2 9.5L92.4 9.5L88.4 8.1L100.7 6.9L109.3 6.8ZM152.9 6.5L159.2 7.3L148.6 8L157.1 7.9L157.9 8.3L156.8 8.8L164.2 8.1L167.8 8.7L160 9.8L162.3 9.9L160.3 11.2L160.3 12.4L161.5 13L158.3 13.4L160.2 13.9L160.4 14.8L159.3 14.8L160.6 15.7L158.4 15.8L159.6 16.2L159.2 16.5L156.4 16.7L157.7 17.8L155.2 17.7L157.9 18.5L158.2 19.3L156.5 19.5L154.5 18.6L154.8 19.2L153.6 19.8L157.7 19.9L152.3 21.5L148.2 21.9L145.8 23.3L140.2 24.5L138.8 26.5L137.2 27.3L137.6 28.1L136.6 29.9L135.2 30L133.7 29.1L131.7 29.1L128.4 26.4L126 22.8L127 21.6L128.5 21.3L129.1 20.1L125.3 20.4L125.6 19.2L128.6 19.4L124.2 18.3L125.3 17.4L122.7 15.3L118.7 13.9L111.5 13.9L108.6 13L113.2 12.6L106.8 11.6L114.3 10.6L114.7 10.2L112 9.9L117.8 8.7L117.4 8.2L129.6 7.6L135.5 8.3L133.2 7.4L144.9 6.4Z"/>
+          <g id="mappins"></g>
+        </svg>
+      </div>
+      <div class="ph maplegend"><span class="lg"><i class="lgdot want"></i>想去</span><span class="lg"><i class="lgdot been"></i>去过</span><span class="lg"><i class="lgdot pick"></i>正在选择的位置</span></div>
+      <div class="mapform hidden" id="mpf">
+        <div class="ph" id="mph" style="margin-bottom:8px"></div>
+        <div class="addrow" style="grid-template-columns:1fr 1fr"><input id="mpn" placeholder="地名" maxlength="60"><select id="mpk"><option value="want">📌 想去</option><option value="been">✅ 去过</option></select></div>
+        <div class="mpd hidden" id="mpd"><span class="ph">去过的时间（选填，可以只填年，或年月）：</span><input id="mpy" type="number" placeholder="年" min="1900" max="2100"><select id="mpm"><option value="">月</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><select id="mpdd"><option value="">日</option><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option><option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12">12日</option><option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option><option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option><option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option><option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option><option value="29">29日</option><option value="30">30日</option><option value="31">31日</option></select></div>
+        <input id="mpt" placeholder="备注（选填）" maxlength="200" style="margin-top:8px">
+        <select id="mpv" style="margin-top:8px"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select>
+        <div class="send" style="margin-top:10px"><button class="btn" id="mps">保存</button><button class="btn ghost" id="mpc">取消</button></div>
+      </div>
+    </div>
+    <div class="mapcols">
+      <div class="card"><b>📌 想去的地方</b><div id="mwl" class="list" style="margin-top:10px"></div></div>
+      <div class="card"><b>✅ 去过的地方</b><div id="mbl" class="list" style="margin-top:10px"></div></div>
+    </div>
+  </section>
+
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
@@ -237,6 +264,7 @@
     <button class="ditem" data-t="clock"><span class="ic">🌍</span>世界时钟</button>
     <button class="ditem" data-t="farm"><span class="ic">🌱</span>种菜</button>
     <button class="ditem" data-t="memo"><span class="ic">📒</span>备忘录</button>
+    <button class="ditem" data-t="map"><span class="ic">🗺️</span>地图</button>
     <button class="ditem" data-t="log"><span class="ic">📋</span>更新日志</button>
   </aside>
 
@@ -374,7 +402,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -821,7 +849,7 @@ $('dtd').onclick=()=>{const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.g
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo','map'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo','map']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
@@ -830,8 +858,8 @@ async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.a
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
 async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();renderCal();renderStatus()}
-const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo};
-const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen'}; // 动态、备忘录有自己的已读记录
+const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap};
+const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen',map:'map_mark_seen'}; // 动态、备忘录有自己的已读记录
 async function markSeen(p){unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
 async function openPage(p){
   if(!uid||!RELOAD[p])return; // 世界时钟这类没有「新内容」提示的页面，不需要标记已读
@@ -844,7 +872,8 @@ async function pollDots(){
     unread=new Set((await q(sb.rpc('unread_pages'))).map(r=>r.page));
     try{const fb=(curPage==='farm'&&farm)?farm.badges:await q(sb.rpc('farm_badges'));if(fb.task||fb.rank||fb.msg)unread.add('farm')}catch(e){}
     try{if(await q(sb.rpc('feed_badge')))unread.add('feed')}catch(e){} // 动态：别人发了新帖子/评论
-    try{if(await q(sb.rpc('memo_badge')))unread.add('memo')}catch(e){} // 备忘录：别人发布/修改了可见的任务或笔记 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
+    try{if(await q(sb.rpc('memo_badge')))unread.add('memo')}catch(e){} // 备忘录：别人发布/修改了可见的任务或笔记
+    try{if(await q(sb.rpc('map_badge')))unread.add('map')}catch(e){} // 地图：别人新建/修改了可见的地点 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
     if(unread.has(curPage))await openPage(curPage); // 正在看的页面有新内容：直接刷新并标记已读，不亮红点
     renderDots();
   }catch(e){}
@@ -1240,7 +1269,109 @@ async function delMemo(kind,x){
 }
 $('mtb').onclick=()=>addMemo('task');$('mti').onkeydown=e=>{if(e.key==='Enter')addMemo('task')};$('mnb').onclick=()=>addMemo('note');
 
-function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed();renderMemo()}
+/* ---- 地图（用大头针标出想去 / 去过的地方）：可选「所有人可见 / 仅自己可见」；本人可改删；管理员可删公开的 ---- */
+const MAP_VB={x:0,y:4,w:360,h:146}; // 与 SVG 的 viewBox 一致；横坐标 = 经度+180，纵坐标 = 90-纬度（等距圆柱投影）
+let MP=[],mapSel=null,mapEdit=null,mapPick=null,mapFormOpen=false,mapBusy=false;
+const SVGNS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,txt){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e}
+const mproj=(lat,lng)=>[lng+180,90-lat];
+const PIN_D='M0 0C-1.6-2.6-3.7-4.2-3.7-6.6a3.7 3.7 0 1 1 7.4 0C3.7-4.2 1.6-2.6 0 0Z'; // 大头针形状，尖端在 (0,0)
+const coordText=(lat,lng)=>(lat>=0?'北纬 ':'南纬 ')+Math.abs(lat).toFixed(1)+'°　'+(lng>=0?'东经 ':'西经 ')+Math.abs(lng).toFixed(1)+'°';
+const fmtVisited=s=>{if(!s)return '未填写时间';const [y,m,d]=s.split('-');return y+'年'+(m?(+m)+'月':'')+(d?(+d)+'日':'')};
+const mapNorm=r=>({id:r.id,uid:r.user_id,owner:nameOf(r.user_id),name:r.name,kind:r.kind,lat:r.lat,lng:r.lng,visited:r.visited_on||'',note:r.note||'',pub:!!r.is_public,created:r.created_at});
+function resetMap(){MP=[];mapSel=null;closeMapForm()}
+async function reloadMap(){
+  await loadProfiles();
+  MP=(await q(sb.from('map_places').select('*').order('created_at',{ascending:false}).limit(500))).map(mapNorm);renderMap();
+}
+function labelEl(p){ // 单击大头针：在旁边显示地名
+  const [x,y]=mproj(p.lat,p.lng),fs=4.6,w=[...p.name].reduce((a,c)=>a+(c.charCodeAt(0)>255?fs:fs*0.58),0)+4,hg=fs+3.4;
+  let rx=x+5;if(rx+w>MAP_VB.w)rx=x-5-w;let ry=y-hg-9;if(ry<MAP_VB.y+1)ry=y+2;
+  const g=sv('g',{class:'plabel'});g.append(sv('rect',{x:rx,y:ry,width:w,height:hg,rx:1.6}),sv('text',{x:rx+2,y:ry+fs+0.4,'font-size':fs},p.name));return g;
+}
+function renderPins(){
+  const g=$('mappins');while(g.firstChild)g.removeChild(g.firstChild);
+  MP.forEach(p=>{
+    const [x,y]=mproj(p.lat,p.lng),pin=sv('g',{class:'pin '+p.kind+(p.id===mapSel?' sel':''),transform:'translate('+x+' '+y+')','data-id':p.id});
+    pin.append(sv('circle',{cx:0,cy:-4,r:5.5,class:'hit'}),sv('path',{d:PIN_D,class:'pb'}),sv('circle',{cx:0,cy:-6.6,r:1.4,class:'pd'}));
+    pin.addEventListener('click',e=>{e.stopPropagation();mapSel=mapSel===p.id?null:p.id;renderMap()});g.appendChild(pin);
+  });
+  if(mapPick){const [x,y]=mproj(mapPick.lat,mapPick.lng),t=sv('g',{class:'pin pick',transform:'translate('+x+' '+y+')'});t.append(sv('path',{d:PIN_D,class:'pb'}),sv('circle',{cx:0,cy:-6.6,r:1.4,class:'pd'}));g.appendChild(t)}
+  const sp=MP.find(x=>x.id===mapSel);if(sp)g.appendChild(labelEl(sp));
+}
+function placeCard(p){
+  const c=h('div','sep plc'+(p.id===mapSel?' on':'')),top=h('div','row'),l=h('div'),s=h('span','ctl');
+  l.append(h('b','',p.name));if(p.uid!==uid)l.append(h('span','ph',' · '+p.owner));l.append(visTag(p));
+  if(p.uid===uid)s.append(xbtn(()=>startMapEdit(p),'✎','编辑'));
+  if(p.uid===uid||(admin&&p.pub))s.append(xbtn(()=>delPlace(p)));
+  top.append(l,s);c.append(top);
+  const det=h('div','ph plcd');
+  if(p.kind==='been')det.append(document.createTextNode('去过的时间：'+fmtVisited(p.visited)),h('br'));
+  if(p.note)det.append(document.createTextNode('备注：'+p.note),h('br'));
+  det.append(document.createTextNode('位置：'+coordText(p.lat,p.lng)),h('br'),document.createTextNode('添加于 '+fmtT(p.created)));
+  c.append(det);
+  c.onclick=e=>{if(e.target.closest('.ctl'))return;mapSel=mapSel===p.id?null:p.id;renderMap()}; // 点列表里的地点：地图上显示它的地名
+  return c;
+}
+function renderMap(){
+  renderPins();
+  const wl=$('mwl'),bl=$('mbl');wl.innerHTML='';bl.innerHTML='';
+  const want=MP.filter(p=>p.kind==='want'),been=MP.filter(p=>p.kind==='been').sort((a,b)=>(b.visited||'').localeCompare(a.visited||'')||new Date(b.created)-new Date(a.created)); // 去过的：按时间从近到远，没填时间的排最后
+  if(!want.length)wl.appendChild(h('div','ph','还没有想去的地方占位'));
+  if(!been.length)bl.appendChild(h('div','ph','还没有去过的地方占位'));
+  want.forEach(p=>wl.appendChild(placeCard(p)));been.forEach(p=>bl.appendChild(placeCard(p)));
+}
+// 新建 / 修改：先点「新建大头针」，再在地图上点一下选位置，填写信息后保存
+function syncKindUI(){$('mpd').classList.toggle('hidden',$('mpk').value!=='been')}
+function openMapForm(){mapFormOpen=true;$('mpf').classList.remove('hidden');$('mapsvg').classList.add('placing');$('mpa').classList.add('hidden');syncKindUI()}
+function closeMapForm(){
+  mapFormOpen=false;mapEdit=null;mapPick=null;$('mpf').classList.add('hidden');$('mapsvg').classList.remove('placing');$('mpa').classList.remove('hidden');
+  ['mpn','mpy','mpt'].forEach(i=>$(i).value='');$('mpm').value='';$('mpdd').value='';$('mpk').value='want';$('mpv').value='0';$('mps').textContent='保存';$('mph').textContent='';renderPins();
+}
+function newMapPin(){closeMapForm();openMapForm();$('mph').textContent='在地图上点一下，选择位置。'}
+function startMapEdit(p){
+  closeMapForm();openMapForm();mapEdit=p.id;mapPick={lat:p.lat,lng:p.lng};
+  $('mpn').value=p.name;$('mpk').value=p.kind;$('mpt').value=p.note;$('mpv').value=p.pub?'1':'0';
+  const [y,m,d]=(p.visited||'').split('-');$('mpy').value=y||'';$('mpm').value=m?String(+m):'';$('mpdd').value=d?String(+d):'';
+  syncKindUI();$('mps').textContent='保存修改';$('mph').textContent='当前位置：'+coordText(p.lat,p.lng)+'（想改位置就在地图上再点一下）';renderPins();
+}
+$('mapsvg').addEventListener('click',e=>{
+  if(!mapFormOpen){if(mapSel!==null){mapSel=null;renderMap()}return} // 没在新建时，点空白处：取消地名显示
+  const r=$('mapsvg').getBoundingClientRect();if(!r.width||!r.height)return;
+  const x=MAP_VB.x+(e.clientX-r.left)/r.width*MAP_VB.w,y=MAP_VB.y+(e.clientY-r.top)/r.height*MAP_VB.h;
+  mapPick={lat:+(90-y).toFixed(2),lng:+(x-180).toFixed(2)};
+  $('mph').textContent='已选位置：'+coordText(mapPick.lat,mapPick.lng)+'（想改位置就再点一下地图）';renderPins();
+});
+async function saveMap(){
+  const name=$('mpn').value.trim(),kind=$('mpk').value;
+  if(!name){alert('请填写地名');return}
+  if(!mapPick){alert('请先在地图上点一下，选择位置');return}
+  let visited=null;
+  if(kind==='been'){
+    const y=$('mpy').value.trim(),m=$('mpm').value,d=$('mpdd').value;
+    if(y||m||d){ // 去过的时间选填：可以只填年，或年月，或年月日
+      if(!/^\d{4}$/.test(y)||+y<1900||+y>2100){alert('请填写 1900 到 2100 之间的年份（填了月或日，就必须先填年）');return}
+      if(d&&!m){alert('填了「日」就要先选「月」');return}
+      if(d){const t=new Date(+y,+m-1,+d);if(t.getMonth()!==+m-1||t.getDate()!==+d){alert('这个日期不存在');return}}
+      visited=y+(m?'-'+pad(m):'')+(d?'-'+pad(d):'');
+    }
+  }
+  if(mapBusy)return;mapBusy=true;
+  const row={name,kind,lat:mapPick.lat,lng:mapPick.lng,visited_on:visited,note:$('mpt').value.trim(),is_public:$('mpv').value==='1'};
+  try{
+    if(mapEdit){const r=mapNorm(await q(sb.from('map_places').update(row).eq('id',mapEdit).select().single()));r.owner=user;MP=MP.map(x=>x.id===r.id?r:x)}
+    else{const r=mapNorm(await q(sb.from('map_places').insert(row).select().single()));r.owner=user;MP.unshift(r)}
+    closeMapForm();renderMap();
+  }catch(e){fail(e)}finally{mapBusy=false}
+}
+async function delPlace(p){
+  if(!confirm('确定删除地点「'+p.name+'」？'))return;
+  try{const d=await q(sb.from('map_places').delete().eq('id',p.id).select());if(!d.length)throw new Error('无权删除，或已被删除');
+    MP=MP.filter(x=>x.id!==p.id);if(mapSel===p.id)mapSel=null;if(mapEdit===p.id)closeMapForm();renderMap()}catch(e){fail(e)}
+}
+$('mpa').onclick=newMapPin;$('mpc').onclick=closeMapForm;$('mps').onclick=saveMap;$('mpk').onchange=syncKindUI;
+
+function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed();renderMemo();renderMap()}
 $('sd').value=ymd(now);
 renderAll();
 </script>
