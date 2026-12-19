@@ -11,7 +11,7 @@
 <div id="login">
   <div class="box card">
     <h1 id="lt">欢迎回来</h1>
-    <div class="ph">这里是一句占位说明文字</div>
+    <div class="ph">这里是神秘小站</div>
     <input id="em" type="email" placeholder="邮箱" autocomplete="email">
     <input id="u" class="hidden" placeholder="用户名（显示名称，2–20 位）" autocomplete="nickname">
     <input id="p" type="password" placeholder="密码" autocomplete="current-password">
@@ -23,7 +23,7 @@
 
 <div id="app" class="hidden">
   <header>
-    <h2>网站名称占位</h2>
+    <h2>老天爷你很牛逼吗</h2>
     <div class="who"><span class="tag hidden" id="adm">管理员</span><div class="av" id="av">U</div><button class="btn ghost" id="out">退出</button></div>
   </header>
 
@@ -35,8 +35,8 @@
     <div class="hidden" id="hadd"><button class="btn ghost" id="hab">＋ 添加卡片</button></div>
     <div class="card hidden" id="hform">
       <b id="hft">编辑主页</b>
-      <input id="hti" placeholder="标题占位" style="margin-top:10px">
-      <textarea id="hbi" placeholder="内容占位" rows="4"></textarea>
+      <input id="hti" placeholder="标题" style="margin-top:10px">
+      <textarea id="hbi" placeholder="内容" rows="4"></textarea>
       <div class="send" style="margin-top:10px"><button class="btn" id="hs">保存</button><button class="btn ghost" id="hx">取消</button></div>
     </div>
   </section>
@@ -47,8 +47,8 @@
       <div class="cal" id="cal" style="margin-top:12px"></div>
     </div>
     <div class="card"><b id="seld"></b>
-      <input id="et" placeholder="标题（选填，会显示在日历上）" maxlength="20" style="margin:10px 0 0">
-      <div class="send" style="margin:8px 0"><input id="ei" placeholder="添加日程占位"><button class="btn" id="ea">添加</button><button class="btn ghost hidden" id="ec">取消</button></div>
+      <input id="et" placeholder="标题（会显示在日历上）" maxlength="20" style="margin:10px 0 0">
+      <div class="send" style="margin:8px 0"><input id="ei" placeholder="添加日程内容"><button class="btn" id="ea">添加</button><button class="btn ghost hidden" id="ec">取消</button></div>
       <select id="ev" style="margin-bottom:10px"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select>
       <div id="el" class="list"></div>
       <div class="ph" style="margin:14px 0 6px">当天状态</div>
@@ -69,12 +69,12 @@
   <section id="chat">
     <div class="card chat">
       <div class="msgs" id="msgs"></div>
-      <div class="send"><input id="mi" placeholder="输入消息占位"><button class="btn" id="ms">发送</button></div>
+      <div class="send"><input id="mi" placeholder="输入消息"><button class="btn" id="ms">发送</button></div>
     </div>
   </section>
 
   <section id="board">
-    <div class="card"><div class="send"><input id="bi" placeholder="写下留言占位"><button class="btn" id="bs">留言</button></div></div>
+    <div class="card"><div class="send"><input id="bi" placeholder="写下留言"><button class="btn" id="bs">留言</button></div></div>
     <div id="bl" style="display:grid;gap:10px"></div>
   </section>
 
@@ -82,12 +82,12 @@
     <div class="card">
       <b>发布状态</b>
       <div class="dtop" style="margin-top:10px"><input id="sd" type="date"><select id="sv"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select></div>
-      <div class="ph" style="margin:10px 0 0">先点选一个预设状态（点「发布」后才会发布）</div>
+      <div class="ph" style="margin:10px 0 0">预设好的状态</div>
       <div class="moods" id="presets"></div>
-      <div class="ph" style="margin:14px 0 6px">或者自定义状态</div>
+      <div class="ph" style="margin:14px 0 6px">自定义状态</div>
       <div class="addrow" style="grid-template-columns:1fr 1fr"><input id="scl" placeholder="自定义状态名称" maxlength="20"><input id="sci" placeholder="图标（选填）" maxlength="8"></div>
       <div class="emojis" id="emj"></div>
-      <input id="note" placeholder="一句话备注（选填）" maxlength="100">
+      <input id="note" placeholder="备注（选填）" maxlength="100">
       <div class="ph" id="ssel" style="margin:10px 0 8px"></div>
       <button class="btn" id="sp">发布</button>
     </div>
@@ -106,8 +106,8 @@
         <div class="sh">更新记录</div>
     <div class="card hidden" id="lform">
       <b id="lft">发布更新</b>
-      <input id="lv" placeholder="版本号占位，如 v1.0.0" style="margin-top:10px">
-      <textarea id="lb" placeholder="更新内容占位" rows="4"></textarea>
+      <input id="lv" placeholder="版本号，如 v1.0.0" style="margin-top:10px">
+      <textarea id="lb" placeholder="更新内容" rows="4"></textarea>
       <div class="send" style="margin-top:10px"><button class="btn" id="ls">发布</button><button class="btn ghost hidden" id="lc">取消</button></div>
     </div>
     <div id="ll" class="list"></div>
@@ -115,15 +115,15 @@
       <div class="col">
         <div class="card" id="plan">
       <b>计划更新</b>
-      <div class="send hidden" id="pform" style="margin:10px 0"><input id="pi" placeholder="添加计划占位"><button class="btn" id="pa">添加</button></div>
+      <div class="send hidden" id="pform" style="margin:10px 0"><input id="pi" placeholder="添加计划"><button class="btn" id="pa">添加</button></div>
       <div id="pl" class="list" style="margin-top:10px"></div>
     </div>
         <div class="card" id="req">
       <b>求更新</b>
       <div class="send" style="margin:10px 0"><button class="btn" id="rb">求更新</button></div>
       <div class="hidden" id="rform" style="margin:0 0 10px">
-        <div class="ph" style="margin-bottom:6px">可以写下理由（选填）。不想写，点「跳过」也会直接提交。</div>
-        <div class="send"><input id="ri" placeholder="理由占位"><button class="btn" id="rs">提交</button><button class="btn ghost" id="rc">跳过</button></div>
+        <div class="ph" style="margin-bottom:6px">可以写下理由（选填），或点「跳过」可以直接提交。</div>
+        <div class="send"><input id="ri" placeholder="理由"><button class="btn" id="rs">提交</button><button class="btn ghost" id="rc">跳过</button></div>
       </div>
       <div id="rl" class="list"></div>
     </div>
@@ -207,7 +207,7 @@
 
   <section id="feed">
     <div class="card">
-      <textarea id="pstI" rows="3" placeholder="分享点什么占位" maxlength="1000" style="margin-top:0"></textarea>
+      <textarea id="pstI" rows="3" placeholder="分享点什么" maxlength="1000" style="margin-top:0"></textarea>
       <div class="send" style="margin-top:10px"><select id="pstV"><option value="1">🌐 所有人可见</option><option value="0">🔒 仅自己可见</option></select><button class="btn" id="pstB">发布</button></div>
     </div>
     <div id="pstL" class="list"></div>
@@ -216,12 +216,12 @@
   <section id="memo">
     <div class="card">
       <b>任务清单</b>
-      <div class="send" style="margin:10px 0"><input id="mti" placeholder="添加一个任务占位" maxlength="200"><select id="mtv" style="width:auto"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select><button class="btn" id="mtb">添加</button></div>
+      <div class="send" style="margin:10px 0"><input id="mti" placeholder="添加一个任务" maxlength="200"><select id="mtv" style="width:auto"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select><button class="btn" id="mtb">添加</button></div>
       <div id="mtl" class="list"></div>
     </div>
     <div class="card">
       <b>笔记</b>
-      <textarea id="mni" rows="3" placeholder="写一条笔记占位" maxlength="2000"></textarea>
+      <textarea id="mni" rows="3" placeholder="写一条笔记" maxlength="2000"></textarea>
       <div class="send" style="margin:10px 0"><select id="mnv" style="width:auto"><option value="0">🔒 仅自己可见</option><option value="1">🌐 所有人可见</option></select><button class="btn" id="mnb">发布</button></div>
       <div id="mnl" class="list"></div>
     </div>
@@ -450,7 +450,7 @@ function renderCal(){
   $('seld').textContent=sel.getFullYear()+' 年 '+(sel.getMonth()+1)+' 月 '+sel.getDate()+' 日';
   const list=$('el');list.innerHTML='';
   const evs=D.event.filter(e=>e.b===ymd(sel));
-  if(!evs.length)list.appendChild(h('div','ph','暂无日程占位'));
+  if(!evs.length)list.appendChild(h('div','ph','暂无日程'));
   evs.forEach(e=>{
     const r=h('div','row'),t=h('span','');
     if(e.head)t.append(h('b','',e.head));
@@ -461,7 +461,7 @@ function renderCal(){
   });
   const sl=$('sdl');sl.innerHTML='';  // 这一天所有你能看到的状态（自己的 + 别人公开的），新的在前
   const ss=D.status.filter(s=>s.b===ymd(sel)).sort((p,q)=>new Date(q.created)-new Date(p.created)||q.id-p.id);
-  if(!ss.length)sl.appendChild(h('div','ph','这一天没有状态占位'));
+  if(!ss.length)sl.appendChild(h('div','ph','这一天没有状态'));
   ss.forEach(s=>{
     const r=h('div','row'),t=h('span','');
     t.append(h('b','',s.owner+' '+sIcon(s)+' '+s.a),h('span','tag',s.pub?'🌐 所有人可见':'🔒 仅自己可见'));
@@ -489,7 +489,7 @@ $('ea').onclick=saveEvent;$('ec').onclick=resetEventForm;$('ei').onkeydown=$('et
 const day=86400000,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function renderCd(){
   const box=$('cdl');box.innerHTML='';
-  if(!D.countdown.length)box.appendChild(h('div','ph','暂无倒数日占位'));
+  if(!D.countdown.length)box.appendChild(h('div','ph','暂无倒数日'));
   const arr=D.countdown.map(c=>{const [a,b,d]=c.b.split('-').map(Number);return {c,d:new Date(a,b-1,d)}}).sort((p,q)=>p.d-q.d);
   arr.forEach(({c,d})=>{
     const diff=Math.round((d-t0)/day),el=h('div','card cd'),l=h('div');
@@ -501,13 +501,13 @@ function renderCd(){
 }
 $('cadd').onclick=async()=>{
   const v=$('cdt').value;if(!v)return;
-  try{await add('countdown',$('cn').value.trim()||'倒数日名称占位',v,$('cv').value==='1');$('cn').value='';$('cdt').value='';renderCd()}catch(e){fail(e)}
+  try{await add('countdown',$('cn').value.trim()||'倒数日名称',v,$('cv').value==='1');$('cn').value='';$('cdt').value='';renderCd()}catch(e){fail(e)}
 };
 
 /* ---- board（所有人共用） ---- */
 function renderBoard(){
   const box=$('bl');box.innerHTML='';
-  if(!D.board.length)box.appendChild(h('div','ph','暂无留言占位'));
+  if(!D.board.length)box.appendChild(h('div','ph','暂无留言'));
   D.board.slice().sort((p,q)=>q.created.localeCompare(p.created)).forEach(p=>{
     const c=h('div','card row'),l=h('div');
     l.append(h('b','',p.owner));
@@ -523,7 +523,7 @@ $('bs').onclick=post;$('bi').onkeydown=e=>{if(e.key==='Enter')post()};
 /* ---- chat（公共聊天室，实时） ---- */
 function renderChat(){
   const box=$('msgs');box.innerHTML='';const sg=statusGroups();
-  if(!D.chat.length)box.appendChild(h('div','ph','暂无消息占位'));
+  if(!D.chat.length)box.appendChild(h('div','ph','暂无消息'));
   D.chat.forEach(c=>{
     const el=h('div','m'+(mine(c)?' me':'')),dt=new Date(c.created),tm=ymd(dt)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes()); // 年-月-日 时:分
     const ls=statusAt(sg,c.uid,dt); // 消息发出时，这个人当天已经设置好的最晚的状态（之后设置的不影响这条消息）
@@ -559,7 +559,7 @@ const sortPresets=()=>D.preset.sort((a,b)=>a.sort_order-b.sort_order||a.id-b.id)
 function renderPresets(){
   const box=$('presets');box.innerHTML='';
   if(selPreset!==null&&!D.preset.some(x=>x.id===selPreset))selPreset=null; // 选中的预设被管理员删除了
-  if(!D.preset.length)box.appendChild(h('div','ph','暂无预设状态占位'));
+  if(!D.preset.length)box.appendChild(h('div','ph','暂无预设状态'));
   D.preset.forEach(p=>{
     const b=h('button',selPreset===p.id?'on':'');b.append(document.createTextNode(p.icon||'🏷️'),h('span','',p.label));
     b.title='选中「'+p.label+'」';b.onclick=()=>choosePreset(p);box.appendChild(b);
@@ -574,10 +574,10 @@ function renderPresets(){
 function renderStatus(){
   renderPresets();updateSel();
   const box=$('sl');box.innerHTML='';
-  if(!D.status.length)box.appendChild(h('div','ph','暂无状态记录占位'));
+  if(!D.status.length)box.appendChild(h('div','ph','暂无状态记录'));
   D.status.slice().sort((p,q)=>q.b.localeCompare(p.b)||q.id-p.id).forEach(s=>{
     const c=h('div','card row'),l=h('div');
-    l.append(h('b','',s.b+'  '+(s.icon?s.icon+' ':'')+s.a),h('span','ph',who(s)),h('span','tag',s.pub?'🌐 所有人可见':'🔒 仅自己可见'),h('div','ph',s.c||'备注占位'));
+    l.append(h('b','',s.b+'  '+(s.icon?s.icon+' ':'')+s.a),h('span','ph',who(s)),h('span','tag',s.pub?'🌐 所有人可见':'🔒 仅自己可见'),h('div','ph',s.c||'备注'));
     c.append(l,ctl(s,false));box.appendChild(c);
   });
 }
@@ -640,7 +640,7 @@ let logEdit=null;
 function renderLog(){
   $('lform').classList.toggle('hidden',!admin);$('pform').classList.toggle('hidden',!admin);renderPlan();renderReq();
   const box=$('ll');box.innerHTML='';
-  if(!D.log.length)box.appendChild(h('div','ph','暂无更新日志占位'));
+  if(!D.log.length)box.appendChild(h('div','ph','暂无更新日志'));
   D.log.forEach(e=>{
     const c=h('div','card row'),l=h('div');
     l.append(h('b','',e.version),h('span','ph',' · '+new Date(e.created_at).toLocaleDateString('zh-CN')),h('div','ph logtxt',e.body));
@@ -675,7 +675,7 @@ $('ls').onclick=saveLog;$('lc').onclick=resetLogForm;
 /* ---- 计划更新（仅管理员可编辑） ---- */
 function renderPlan(){
   const box=$('pl');box.innerHTML='';
-  if(!D.plan.length)box.appendChild(h('div','ph','暂无计划更新占位'));
+  if(!D.plan.length)box.appendChild(h('div','ph','暂无计划更新'));
   D.plan.forEach(p=>{
     const r=h('div','row sep');r.append(h('span','','• '+p.body));
     if(admin){const s=h('span','ctl');s.append(xbtn(()=>editPlan(p),'✎','编辑'),xbtn(()=>delPlan(p)));r.append(s)}
@@ -694,12 +694,12 @@ $('pa').onclick=addPlan;$('pi').onkeydown=e=>{if(e.key==='Enter')addPlan()};
 const reqNorm=r=>({id:r.id,uid:r.user_id,owner:(P[r.user_id]||{}).username||'未知用户',adm:!!(P[r.user_id]||{}).is_admin,created:r.created_at,reason:r.reason||''});
 function renderReq(){
   const box=$('rl');box.innerHTML='';
-  if(!D.req.length)box.appendChild(h('div','ph','暂无求更新占位'));
+  if(!D.req.length)box.appendChild(h('div','ph','暂无求更新内容'));
   D.req.slice().sort((a,b)=>b.created.localeCompare(a.created)).forEach(r=>{
     const row=h('div','row sep'),l=h('div');
     l.append(h('b','',r.owner));
     if(r.adm)l.append(h('span','tag','管理员'));
-    l.append(h('span','ph',' · '+new Date(r.created).toLocaleString('zh-CN')),h('div','ph',r.reason||'未填写理由占位'));
+    l.append(h('span','ph',' · '+new Date(r.created).toLocaleString('zh-CN')),h('div','ph',r.reason||'未填写理由'));
     row.append(l);
     const s=h('span','ctl');
     if(r.uid===uid)s.append(xbtn(()=>editReq(r),'✎','编辑'));
@@ -725,19 +725,19 @@ async function delReq(r){if(!confirm('确定删除这条求更新？'))return;
 
 /* ---- 主页内容（所有人可看，仅管理员可编辑） ---- */
 let homeEdit=null; // null=未在编辑；'hero'=欢迎区；'new'=新卡片；对象=正在编辑的卡片
-const HERO_DEF={title:'标题占位',body:'这里是欢迎语或今日概览的占位文字。'};
+const HERO_DEF={title:'标题',body:'这里是欢迎语或今日概览的文字。'};
 function renderHome(){
   const hero=D.home.find(x=>x.kind==='hero')||HERO_DEF;
   $('ht').textContent=hero.title;$('hb').textContent=hero.body;
   const hc=$('hc');hc.innerHTML='';if(admin)hc.appendChild(xbtn(()=>openHome('hero'),'✎','编辑'));
   const box=$('hcards');box.innerHTML='';
   const cards=D.home.filter(x=>x.kind==='card');
-  if(!cards.length)box.appendChild(h('div','ph','暂无卡片占位'));
+  if(!cards.length)box.appendChild(h('div','ph','暂无卡片'));
   cards.forEach(c=>{
     const el=h('div','card'),top=h('div','row');
-    top.append(h('b','',c.title||'卡片标题占位'));
+    top.append(h('b','',c.title||'卡片标题'));
     if(admin){const s=h('span','ctl');s.append(xbtn(()=>openHome(c),'✎','编辑'),xbtn(()=>delHome(c)));top.append(s)}
-    el.append(top,h('div','ph logtxt',c.body||'卡片内容占位'));box.appendChild(el);
+    el.append(top,h('div','ph logtxt',c.body||'卡片内容'));box.appendChild(el);
   });
   $('hadd').classList.toggle('hidden',!admin);
   if(!admin)closeHome();
@@ -782,7 +782,7 @@ function editBox(st,key,onSave,onCancel){ // 写日记 / 修改日记
   const wide=diaryOpen.has(key),box=h('div','card dbox'),top=h('div','dtop'),sel=h('select');
   [['0','🔒 仅自己可见'],['1','🌐 所有人可见']].forEach(([v,t])=>{const o=h('option','',t);o.value=v;sel.appendChild(o)});
   sel.value=st.pub?'1':'0';sel.onchange=()=>{st.pub=sel.value==='1'};top.style.gridTemplateColumns='1fr';top.append(sel);
-  const ta=h('textarea');ta.rows=wide?16:6;ta.placeholder='正文占位';ta.value=st.body;ta.oninput=()=>{st.body=ta.value};
+  const ta=h('textarea');ta.rows=wide?16:6;ta.placeholder='正文';ta.value=st.body;ta.oninput=()=>{st.body=ta.value};
   const bar=h('div','dbar'),ex=h('button','btn ghost',wide?'收起':'扩展'),sv=h('button','btn','保存');
   ex.onclick=()=>toggleWide(key);sv.onclick=onSave;bar.append(ex,sv);
   if(onCancel){const c=h('button','btn ghost','取消');c.onclick=onCancel;bar.append(c)}
@@ -915,7 +915,7 @@ function describe(info,loc){
 let clockTimer=null,clockCards=null;
 function buildClock(){
   const grid=$('clk-grid');grid.innerHTML='';
-  if(!D.city.length)grid.appendChild(h('div','ph','暂无城市占位'));
+  if(!D.city.length)grid.appendChild(h('div','ph','暂无城市'));
   clockCards=D.city.map(c=>{
     const card=h('div','card clk'),top=h('div','row'),ut=h('span','ph'),big=h('div','big'),sub=h('div','ph');
     top.append(h('b','',c.name),ut);card.append(top,big,sub);grid.appendChild(card);return {tz:c.tz,card,ut,big,sub};
@@ -1062,13 +1062,13 @@ function logText(l){
 }
 function renderFarmLog(){
   const box=$('fml');box.innerHTML='';
-  if(!farm.log.length)box.appendChild(h('div','ph','暂无消息占位'));
+  if(!farm.log.length)box.appendChild(h('div','ph','暂无消息'));
   farm.log.forEach(l=>{const r=h('div','sep');r.append(h('div','',logText(l)),h('div','ph',fmtT(l.at)));box.appendChild(r)});
 }
 // 每日任务（管理员可修改任务内容和奖励种子数）
 function renderTasks(){
   const box=$('ftl');box.innerHTML='';
-  if(!farm.tasks.length)box.appendChild(h('div','ph','暂无任务占位'));
+  if(!farm.tasks.length)box.appendChild(h('div','ph','暂无任务'));
   farm.tasks.forEach(t=>{
     const r=h('div','row sep');
     if(admin&&farmTaskEdit===t.id){
@@ -1131,7 +1131,7 @@ async function reloadFeed(){
 }
 function renderFeed(){
   const box=$('pstL');box.innerHTML='';
-  if(!D.feed.length)box.appendChild(h('div','ph','暂无动态占位'));
+  if(!D.feed.length)box.appendChild(h('div','ph','暂无动态'));
   D.feed.forEach(p=>{
     const card=h('div','card'),top=h('div','row'),l=h('div'),ct=h('span','ctl');
     l.append(h('b','',p.owner));if(p.adm)l.append(h('span','tag','管理员'));
@@ -1220,7 +1220,7 @@ function memoForm(kind){ // 修改表单：内容 + 可见范围
 }
 function renderMemo(){
   const tl=$('mtl');tl.innerHTML='';
-  if(!MT.length)tl.appendChild(h('div','ph','暂无任务占位'));
+  if(!MT.length)tl.appendChild(h('div','ph','暂无任务'));
   MT.forEach(t=>{
     const r=h('div','row sep');
     if(memoEditing('task',t)){r.append(memoForm('task'));tl.appendChild(r);return}
@@ -1235,7 +1235,7 @@ function renderMemo(){
     r.append(l,s);tl.appendChild(r);
   });
   const nl=$('mnl');nl.innerHTML='';
-  if(!MN.length)nl.appendChild(h('div','ph','暂无笔记占位'));
+  if(!MN.length)nl.appendChild(h('div','ph','暂无笔记'));
   MN.forEach(n=>{
     const r=h('div','sep');
     if(memoEditing('note',n)){r.append(memoForm('note'));nl.appendChild(r);return}
@@ -1317,8 +1317,8 @@ function renderMap(){
   renderPins();
   const wl=$('mwl'),bl=$('mbl');wl.innerHTML='';bl.innerHTML='';
   const want=MP.filter(p=>p.kind==='want'),been=MP.filter(p=>p.kind==='been').sort((a,b)=>(b.visited||'').localeCompare(a.visited||'')||new Date(b.created)-new Date(a.created)); // 去过的：按时间从近到远，没填时间的排最后
-  if(!want.length)wl.appendChild(h('div','ph','还没有想去的地方占位'));
-  if(!been.length)bl.appendChild(h('div','ph','还没有去过的地方占位'));
+  if(!want.length)wl.appendChild(h('div','ph','还没有想去的地方'));
+  if(!been.length)bl.appendChild(h('div','ph','还没有去过的地方'));
   want.forEach(p=>wl.appendChild(placeCard(p)));been.forEach(p=>bl.appendChild(placeCard(p)));
 }
 // 新建 / 修改：先点「新建大头针」，再在地图上点一下选位置，填写信息后保存
