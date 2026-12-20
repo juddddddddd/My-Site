@@ -18,6 +18,7 @@
     <div class="err" id="err"></div>
     <button class="btn" id="go">登录</button>
     <button class="btn ghost" id="sw">没有账号？去注册</button>
+    <div class="ph hidden" id="snote" style="text-align:center;font-size:13px">注册已关闭，如需账号请联系管理员</div>
   </div>
 </div>
 
@@ -254,9 +255,42 @@
     </div>
   </section>
 
+  <section id="account">
+    <div class="card">
+      <b>账号信息</b>
+      <div class="ph logtxt" id="ainfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b>修改昵称</b>
+      <div class="ph" style="margin:6px 0 10px">2–20 位字母、数字、下划线或汉字。修改后，所有页面上显示的名字会一起更新。</div>
+      <input id="acn" placeholder="新昵称" maxlength="20" autocomplete="nickname">
+      <div class="send" style="margin-top:10px"><button class="btn" id="acnb">保存昵称</button></div>
+      <div class="err" id="acne"></div>
+    </div>
+    <div class="card">
+      <b>修改密码</b>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <input id="aop" type="password" placeholder="当前密码" autocomplete="current-password">
+        <input id="anp" type="password" placeholder="新密码（至少 8 位）" autocomplete="new-password">
+        <input id="acp" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
+      </div>
+      <div class="send" style="margin-top:10px"><button class="btn" id="apb">修改密码</button></div>
+      <div class="err" id="ape"></div>
+    </div>
+    <div class="card hidden" id="aset">
+      <b>管理员设置</b>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <div><div>开放注册</div><div class="ph" style="font-size:13px">打开：任何拿到网址的人都可以注册。关闭：登录页不再显示注册入口，数据库也会拒绝新注册。</div></div>
+        <label class="sw"><input type="checkbox" id="asu"><span class="sl"></span></label>
+      </div>
+      <div class="err" id="ase"></div>
+    </div>
+  </section>
+
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
+    <button class="ditem" data-t="account"><span class="ic">👤</span>用户中心</button>
     <button class="ditem" data-t="board"><span class="ic">📝</span>留言板</button>
     <button class="ditem" data-t="status"><span class="ic">🌤️</span>今日状态</button>
     <button class="ditem" data-t="diary"><span class="ic">📔</span>日记</button>
@@ -285,7 +319,7 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function xbtn(fn,txt='✕',title='删除'){const b=h('button','x',txt);b.title=title;b.onclick=fn;return b}
 const EMPTY=()=>({board:[],countdown:[],event:[],chat:[],status:[],log:[],plan:[],req:[],home:[],diary:[],preset:[],city:[],feed:[]});
-let user=null,uid=null,admin=false,reg=false,mood=null,D=EMPTY(),P={},chan=null;
+let user=null,uid=null,admin=false,reg=false,mood=null,D=EMPTY(),P={},chan=null,signupOpen=true;
 const mine=it=>it.uid===uid, who=it=>mine(it)?'':' · '+it.owner;
 
 /* ---- supabase ---- */
@@ -298,7 +332,7 @@ const q=async p=>{const {data,error}=await p;if(error)throw error;return data};
 const TB={board:['board_posts','body'],countdown:['countdowns','name'],event:['events','title'],chat:['chat_messages','body']};
 const ROW={board:a=>({body:a}),chat:a=>({body:a}),countdown:(a,b,p)=>({name:a,date:b,is_public:!!p}),event:(a,b,p,hd)=>({title:a,date:b,is_public:!!p,heading:hd||''})};
 const ERR={'Invalid login credentials':'邮箱或密码错误','Email not confirmed':'邮箱尚未确认，请先点击邮件里的确认链接','User already registered':'该邮箱已注册'};
-const msg=e=>ERR[e.message]||(/check constraint/i.test(e.message)?'内容长度不符合要求':/Database error saving new user/i.test(e.message)?'注册失败：用户名可能已被占用或格式不对':/row-level security/i.test(e.message)?'操作被拒绝：没有权限，或已达数量上限':/limit reached/i.test(e.message)?'数量已达上限，请先删除旧的':/invalid time zone/i.test(e.message)?'时区无效（数据库不认识这个时区名称）':e.message);
+const msg=e=>ERR[e.message]||(/check constraint/i.test(e.message)?'内容长度不符合要求':/Database error saving new user/i.test(e.message)?'注册失败：用户名可能已被占用或格式不对':/row-level security/i.test(e.message)?'操作被拒绝：没有权限，或已达数量上限':/limit reached/i.test(e.message)?'数量已达上限，请先删除旧的':/invalid time zone/i.test(e.message)?'时区无效（数据库不认识这个时区名称）':/signup closed/i.test(e.message)?'注册已关闭':e.message);
 const fail=e=>alert(msg(e)), act=p=>p.then(renderAll).catch(fail);
 
 function norm(k,r){ // 统一成 {a,b,c} 结构
@@ -390,6 +424,7 @@ async function login(){
     if(reg){
       if(!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u))throw new Error('用户名需为 2–20 位字母、数字、下划线或汉字');
       if(p.length<8)throw new Error('密码至少 8 位');
+      if(!await signupNow()){signupOpen=false;applySignup();throw new Error('注册已关闭')}
       if(!await q(sb.rpc('username_available',{n:u})))throw new Error('用户名已被占用');
       const {data,error}=await sb.auth.signUp({email:em,password:p,options:{data:{username:u}}});
       if(error)throw error;
@@ -402,11 +437,12 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&uid)reset()});
+  refreshSignup();
   sb.auth.getSession().then(({data})=>data.session?enter():null).catch(()=>{}).finally(show);
 }
 
@@ -416,7 +452,7 @@ function go(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   let main=false;navBtns.forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)main=true});
   $('more').classList.toggle('on',!main);
-  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(uid)openPage(t); // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
+  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
 function drawer(open){$('drawer').classList.toggle('open',open);$('mask').classList.toggle('open',open)}
@@ -426,7 +462,7 @@ document.querySelectorAll('.ditem').forEach(b=>b.onclick=()=>{go(b.dataset.t);dr
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
 
 /* ---- calendar + events ---- */
-const now=new Date();let y=now.getFullYear(),m=now.getMonth(),sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let now=new Date();let y=now.getFullYear(),m=now.getMonth(),sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function renderCal(){
   $('ym').textContent=y+' 年 '+(m+1)+' 月';
   const c=$('cal');c.innerHTML='';
@@ -486,7 +522,7 @@ async function saveEvent(){
 $('ea').onclick=saveEvent;$('ec').onclick=resetEventForm;$('ei').onkeydown=$('et').onkeydown=e=>{if(e.key==='Enter')saveEvent()};
 
 /* ---- countdown ---- */
-const day=86400000,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const day=86400000;let t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function renderCd(){
   const box=$('cdl');box.innerHTML='';
   if(!D.countdown.length)box.appendChild(h('div','ph','暂无倒数日'));
@@ -1370,6 +1406,81 @@ async function delPlace(p){
     MP=MP.filter(x=>x.id!==p.id);if(mapSel===p.id)mapSel=null;if(mapEdit===p.id)closeMapForm();renderMap()}catch(e){fail(e)}
 }
 $('mpa').onclick=newMapPin;$('mpc').onclick=closeMapForm;$('mps').onclick=saveMap;$('mpk').onchange=syncKindUI;
+
+/* ---- 注册开关（登录页根据它隐藏注册入口；管理员在「用户中心」里切换） ---- */
+async function signupNow(){try{return !!(await q(sb.rpc('signup_is_open')))}catch(e){return true}} // 查不到（还没运行 account.sql）时，按「开放」处理
+async function refreshSignup(){signupOpen=await signupNow();applySignup()}
+function applySignup(){$('sw').classList.toggle('hidden',!signupOpen);$('snote').classList.toggle('hidden',signupOpen);if(!signupOpen&&reg)mode(false)}
+
+/* ---- 用户中心：修改昵称 / 修改密码 / 管理员的注册开关 ---- */
+const USERRE=/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/;
+function note(id,t,ok){const e=$(id);e.className=ok?'ok':'err';e.textContent=t||''}
+function resetAccount(){['acn','aop','anp','acp'].forEach(i=>$(i).value='');['acne','ape','ase'].forEach(i=>note(i,''));$('ainfo').textContent='';$('aset').classList.add('hidden')}
+async function loadAccount(){
+  $('aset').classList.toggle('hidden',!admin);
+  let email='';try{const {data:{session}}=await sb.auth.getSession();email=session?session.user.email:''}catch(e){}
+  $('ainfo').textContent='邮箱：'+email+'\n昵称：'+user+'\n身份：'+(admin?'管理员':'普通用户');
+  $('acn').value=user||'';
+  if(admin){
+    const cb=$('asu');cb.disabled=true;
+    try{cb.checked=!!(await q(sb.rpc('signup_is_open')));note('ase','')}
+    catch(e){note('ase','读取注册开关失败：请确认已在 Supabase 运行 account.sql（'+e.message+'）')}
+    cb.disabled=false;
+  }
+}
+async function saveNick(){
+  const v=$('acn').value.trim();note('acne','');
+  if(!USERRE.test(v)){note('acne','昵称需为 2–20 位字母、数字、下划线或汉字');return}
+  if(v===user){note('acne','和当前昵称相同');return}
+  $('acnb').disabled=true;
+  try{
+    await q(sb.rpc('change_username',{n:v}));
+    await load();show();await loadAccount(); // 重新读取资料：所有页面上的名字一起更新
+    note('acne','昵称已更新',true);
+  }catch(e){
+    note('acne',/username taken|duplicate key/i.test(e.message)?'昵称已被占用':/invalid username/i.test(e.message)?'昵称格式不对':msg(e));
+  }
+  $('acnb').disabled=false;
+}
+async function savePwd(){
+  const o=$('aop').value,n=$('anp').value,c=$('acp').value;note('ape','');
+  if(!o){note('ape','请输入当前密码');return}
+  if(n.length<8){note('ape','新密码至少 8 位');return}
+  if(n!==c){note('ape','两次输入的新密码不一致');return}
+  if(n===o){note('ape','新密码不能和当前密码相同');return}
+  $('apb').disabled=true;
+  try{
+    const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('登录已过期，请重新登录');
+    const r=await sb.auth.signInWithPassword({email:session.user.email,password:o}); // 先用当前密码验证身份
+    if(r.error)throw new Error(r.error.message==='Invalid login credentials'?'当前密码不正确':r.error.message);
+    const {error}=await sb.auth.updateUser({password:n});if(error)throw error;
+    ['aop','anp','acp'].forEach(i=>$(i).value='');note('ape','密码已修改',true);
+  }catch(e){note('ape',/different from the old/i.test(e.message)?'新密码不能和当前密码相同':msg(e))}
+  $('apb').disabled=false;
+}
+$('acnb').onclick=saveNick;$('apb').onclick=savePwd;
+$('acn').onkeydown=e=>{if(e.key==='Enter')saveNick()};
+$('acp').onkeydown=e=>{if(e.key==='Enter')savePwd()};
+$('asu').onchange=async()=>{
+  const cb=$('asu'),want=cb.checked;cb.disabled=true;note('ase','');
+  try{await q(sb.rpc('set_signup_open',{p:want}));note('ase',want?'已开放注册':'已关闭注册',true)}
+  catch(e){cb.checked=!want;note('ase',msg(e))}
+  cb.disabled=false;
+};
+
+/* ---- 跨过午夜：「今天」自动更新（日历的今天标记、倒数日天数、日记小日历、状态日期） ---- */
+let todayStr=ymd(new Date());
+function checkDay(){
+  const d=new Date(),str=ymd(d);if(str===todayStr)return;
+  const old=todayStr,t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  todayStr=str;now=d;t0=t;
+  if(ymd(sel)===old){sel=t;y=t.getFullYear();m=t.getMonth()}        // 原来停在「昨天（当时的今天）」的，跟着跳到新的今天
+  if(dsel===old){dsel=str;dcy=t.getFullYear();dcm=t.getMonth()}
+  if($('sd').value===old)$('sd').value=str;
+  renderCal();renderCd();renderDiary();
+}
+setInterval(checkDay,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()}); // 手机/电脑睡眠后回来，立刻检查
 
 function renderAll(){renderCal();renderCd();renderBoard();renderChat();renderStatus();renderLog();renderHome();renderDiary();renderClock();renderFeed();renderMemo();renderMap()}
 $('sd').value=ymd(now);
