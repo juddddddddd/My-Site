@@ -252,3 +252,19 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .sw input:checked+.sl::before{transform:translateX(20px)}
 .sw input:disabled{cursor:default}
 .sw input:focus-visible+.sl{outline:2px solid var(--acc);outline-offset:2px}
+
+/* map zoom / pan / search */
+.mapwrap{position:relative}
+#mapsvg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mapsvg.placing{cursor:crosshair}
+#mapsvg.panning{cursor:grabbing}
+#mapsvg .land{vector-effect:non-scaling-stroke;stroke-width:.5px}
+.mapzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;line-height:1}
+.mapzoom button{width:32px;height:32px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mapzoom button:not(:disabled):hover{background:var(--soft)}
+.mapzoom button:disabled{opacity:.4;cursor:default}
+.mapsearch{display:grid;gap:8px;margin-bottom:10px}
+.mres{border:1px solid var(--line)}
+.mres:hover{background:var(--soft)}
+.mapfound{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px}
+.mapfound span{flex:1;min-width:140px}
