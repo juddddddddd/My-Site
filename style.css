@@ -268,3 +268,20 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .mres:hover{background:var(--soft)}
 .mapfound{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px}
 .mapfound span{flex:1;min-width:140px}
+
+/* chat voice (语音) */
+.cbar{display:grid;gap:8px}
+.mic{padding:10px 12px;line-height:1}
+.vrec,.vprev{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vrec .grow{flex:1;min-width:80px}
+#vtime{font-variant-numeric:tabular-nums;font-weight:600}
+.vdot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none;animation:vblink 1s ease-in-out infinite}
+@keyframes vblink{50%{opacity:.25}}
+.vprev audio{flex:1;min-width:160px;height:36px}
+.vb{display:flex;align-items:center;gap:8px;min-width:170px}
+.vplay{flex:none;width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--acc);color:var(--acc-ink);font-size:12px;line-height:1}
+.m.me .vplay{background:var(--acc-ink);color:var(--acc)}
+.vbar{flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.35);overflow:hidden;min-width:50px}
+.vfill{height:100%;width:0;background:var(--acc)}
+.m.me .vfill{background:var(--acc-ink)}
+.vtm{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;white-space:nowrap}

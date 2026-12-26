@@ -70,7 +70,11 @@
   <section id="chat">
     <div class="card chat">
       <div class="msgs" id="msgs"></div>
-      <div class="send"><input id="mi" placeholder="输入消息"><button class="btn" id="ms">发送</button></div>
+      <div class="cbar">
+        <div class="send" id="csend"><input id="mi" placeholder="输入消息"><button class="btn ghost mic" id="mic" title="发语音" aria-label="发语音">🎙️</button><button class="btn" id="ms">发送</button></div>
+        <div class="vrec hidden" id="vrec"><span class="vdot"></span><span id="vtime">0:00</span><span class="ph grow">录音中…最长 60 秒</span><button class="btn ghost" id="vcancel">取消</button><button class="btn" id="vstop">停止</button></div>
+        <div class="vprev hidden" id="vprev"><audio id="vaud" controls preload="auto"></audio><button class="btn ghost" id="vdel">删除</button><button class="btn" id="vsend">发送语音</button></div>
+      </div>
     </div>
   </section>
 
@@ -348,6 +352,7 @@ function norm(k,r){ // 统一成 {a,b,c} 结构
   else if(k==='countdown'){o.a=r.name;o.b=r.date;o.pub=!!r.is_public}
   else if(k==='event'){o.a=r.title;o.b=r.date;o.pub=!!r.is_public;o.head=r.heading||''}
   else{o.a=r.label;o.icon=r.icon||'';o.b=r.date;o.c=r.note||'';o.pub=!!r.is_public}
+  if(k==='chat'){o.audio=r.audio_path||null;o.ms=r.audio_ms||0} // 语音消息：音频文件路径 + 时长（毫秒）
   return o;
 }
 async function loadProfiles(){const d=await q(sb.from('profiles').select('id,username,is_admin'));P={};d.forEach(p=>P[p.id]=p)}
@@ -370,7 +375,7 @@ async function load(){
     q(sb.from('clock_cities').select('*').order('sort_order').order('id'))]);
   D={board:b.map(r=>norm('board',r)),countdown:c.map(r=>norm('countdown',r)),event:e.map(r=>norm('event',r)),
      status:s.map(r=>norm('status',r)),chat:m.reverse().map(r=>norm('chat',r)),log:lg,plan:pl,req:rq.map(reqNorm),home:hm,diary:dr.map(diaryNorm),preset:pr,city:ct,feed:[]};
-  renderAll();syncStatus();
+  renderAll();syncStatus();signVoice(D.chat);
 }
 async function add(kind,a,b='',pub=false,extra=''){
   const it=norm(kind,await q(sb.from(TB[kind][0]).insert(ROW[kind](a,b,pub,extra)).select().single()));
@@ -380,6 +385,7 @@ async function del(it){ // RLS 决定能否删除：本人或管理员
   const d=await q(sb.from(it.kind==='status'?'statuses':TB[it.kind][0]).delete().eq('id',it.id).select());
   if(!d.length)throw new Error('无权删除，或内容已被删除');
   D[it.kind]=D[it.kind].filter(x=>x.id!==it.id);
+  if(it.kind==='chat')voiceGone(it); // 语音消息：同时删掉音频文件
 }
 async function edit(it){ // 仅本人
   const v=prompt('编辑内容',it.a);if(v===null||!v.trim()||v.trim()===it.a)return;
@@ -402,10 +408,10 @@ function subscribe(){
       const r=p.new;if(D.chat.some(x=>x.id===r.id))return;
       if(!P[r.user_id])await loadProfiles().catch(()=>{});
       if(D.chat.some(x=>x.id===r.id))return;
-      D.chat.push(norm('chat',r));renderChat();
+      const ci=norm('chat',r);D.chat.push(ci);renderChat();signVoice([ci]);
       if(r.user_id!==uid)refreshStatusesSoon();
       if(r.user_id!==uid&&curPage!=='chat'){unread.add('chat');renderDots()} // 别人发的新消息：立刻亮红点
-    }else if(p.eventType==='DELETE'){D.chat=D.chat.filter(x=>x.id!==p.old.id);renderChat()}
+    }else if(p.eventType==='DELETE'){if(VP.id===p.old.id)voiceStopPlay();D.chat=D.chat.filter(x=>x.id!==p.old.id);renderChat()}
   }).subscribe();
 }
 function unsub(){if(chan){sb.removeChannel(chan);chan=null}}
@@ -444,7 +450,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();resetVoice();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -459,7 +465,8 @@ function go(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   let main=false;navBtns.forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)main=true});
   $('more').classList.toggle('on',!main);
-  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
+  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause()} // 离开聊天室：取消正在进行的录音，暂停播放
+  if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
 function drawer(open){$('drawer').classList.toggle('open',open);$('mask').classList.toggle('open',open)}
@@ -570,7 +577,7 @@ function renderChat(){
   D.chat.forEach(c=>{
     const el=h('div','m'+(mine(c)?' me':'')),dt=new Date(c.created),tm=ymd(dt)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes()); // 年-月-日 时:分
     const ls=statusAt(sg,c.uid,dt); // 消息发出时，这个人当天已经设置好的最晚的状态（之后设置的不影响这条消息）
-    el.append(h('div','mn',c.owner+(ls?' '+sIcon(ls):'')+(c.adm?' · 管理员':'')+' · '+tm),h('div','',c.a));
+    el.append(h('div','mn',c.owner+(ls?' '+sIcon(ls):'')+(c.adm?' · 管理员':'')+' · '+tm),c.audio?voiceEl(c):h('div','',c.a));
     if(mine(c)||admin)el.appendChild(xbtn(()=>act(del(c)),'✕','删除'));
     box.appendChild(el);
   });
@@ -900,7 +907,7 @@ function renderDots(){
 async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.all([q(sb.from('events').select('*')),q(sb.from('statuses').select('*'))]);D.event=ev.map(r=>norm('event',r));D.status=st.map(r=>norm('status',r));renderCal();renderStatus();renderChat()}
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
-async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();renderCal();renderStatus()}
+async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();VURL.clear();signVoice(D.chat);renderCal();renderStatus()}
 const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap};
 const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen',map:'map_mark_seen'}; // 动态、备忘录有自己的已读记录
 async function markSeen(p){unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
@@ -1567,6 +1574,147 @@ function clearFound(){mapFound=null;$('mfb').classList.add('hidden');renderPins(
 $('msb').onclick=mapSearch;
 $('msq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();mapSearch()}else if(e.key==='Escape')showResults(null,'')}; // 输入法选字时按回车不触发搜索
 $('mfn').onclick=newMapPin;$('mfx').onclick=clearFound;
+
+/* ---- 聊天室语音：录音 → 试听 → 发送；播放 ---- */
+// 音频文件存在 Supabase Storage 的私有桶 chat-voice 里（路径：用户id/时间-随机数.扩展名），聊天记录里只存路径和时长。
+const VOICE_BUCKET='chat-voice',VOICE_MAX_S=60,VOICE_MIN_MS=600;
+const V={rec:null,stream:null,chunks:[],mime:'',t0:0,timer:0,cancel:false,blob:null,ms:0,url:'',starting:false,sending:false};
+const VURL=new Map();                     // 语音文件路径 → 临时播放链接（6 小时有效；每次打开聊天室都会重新获取）
+const VA=new Audio();VA.preload='none';   // 整个聊天室共用一个播放器：同一时间只播一条
+let VP={id:null,playing:false,retried:false};
+const vDur=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+pad(t%60)};
+function voiceMime(){ // Chrome / Edge / Firefox 用 webm 或 ogg，Safari 用 mp4
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';
+  for(const m of ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'])if(MediaRecorder.isTypeSupported(m))return m;
+  return '';
+}
+function voiceUI(mode){$('csend').classList.toggle('hidden',mode!=='idle');$('vrec').classList.toggle('hidden',mode!=='rec');$('vprev').classList.toggle('hidden',mode!=='prev')}
+function voiceReset(){ // 回到初始状态：释放麦克风、丢掉录音
+  clearInterval(V.timer);V.timer=0;
+  if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null}
+  if(V.url){URL.revokeObjectURL(V.url);V.url=''}
+  const a=$('vaud');a.pause();a.removeAttribute('src');
+  V.rec=null;V.chunks=[];V.blob=null;V.ms=0;V.cancel=false;V.starting=false;
+  $('vsend').disabled=false;$('vdel').disabled=false;$('vtime').textContent='0:00';voiceUI('idle');
+}
+function resetVoice(){ // 退出登录时
+  if(V.rec&&V.rec.state!=='inactive'){try{V.rec.stop()}catch(e){}}
+  voiceReset();VA.pause();VP={id:null,playing:false,retried:false};VURL.clear();
+}
+async function voiceStart(){
+  if(V.rec||V.blob||V.starting||V.sending)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+    alert('当前浏览器不能录音。请使用较新的 Chrome / Safari / Edge / Firefox，并且要用 https 网址打开本站。');return;
+  }
+  V.starting=true;VA.pause();
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){
+    V.starting=false;
+    alert(/NotAllowed|Permission|denied/i.test((e.name||'')+(e.message||''))?'没有麦克风权限。请在浏览器的网站设置里允许使用麦克风，然后再试一次。':'无法使用麦克风：'+(e.message||e.name));
+    return;
+  }
+  const mime=voiceMime();let r;
+  try{r=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000})}
+  catch(e){try{r=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(t=>t.stop());V.starting=false;alert('无法开始录音：'+(e2.message||e2.name));return}}
+  V.stream=stream;V.rec=r;V.chunks=[];V.cancel=false;V.mime=r.mimeType||mime||'audio/webm';V.starting=false;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
+  r.onstop=voiceStopped;
+  r.start(250);V.t0=Date.now();$('vtime').textContent='0:00';voiceUI('rec');
+  V.timer=setInterval(tickRec,200);
+}
+function tickRec(){
+  const ms=Date.now()-V.t0;$('vtime').textContent=vDur(Math.min(ms,VOICE_MAX_S*1000));
+  if(ms>=VOICE_MAX_S*1000)voiceStop(false); // 到 60 秒自动停止，进入试听
+}
+function voiceStop(cancel){ // cancel=true：丢弃；false：停止并进入试听。没有在录音时什么也不做
+  if(!V.rec)return;
+  V.cancel=!!cancel;clearInterval(V.timer);
+  if(V.rec.state!=='inactive')V.rec.stop();else voiceStopped();
+}
+function voiceStopped(){ // MediaRecorder 真正停下来之后
+  if(!V.rec)return;
+  const ms=Math.min(Date.now()-V.t0,VOICE_MAX_S*1000),cancel=V.cancel,chunks=V.chunks;
+  clearInterval(V.timer);
+  if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null} // 释放麦克风（浏览器地址栏的录音标记会消失）
+  if(cancel){voiceReset();return}
+  if(ms<VOICE_MIN_MS||!chunks.length){voiceReset();alert('录音时间太短');return}
+  V.blob=new Blob(chunks,{type:V.mime});V.ms=ms;V.rec=null;V.url=URL.createObjectURL(V.blob);
+  $('vaud').src=V.url;voiceUI('prev');
+}
+function voiceErr(e){ // 把常见的技术错误换成看得懂的话
+  const m=(e&&e.message)||'';
+  return new Error(/Bucket not found/i.test(m)||/audio_path|audio_ms|schema cache/i.test(m)?'语音功能还没有开通：请先在 Supabase 运行 voice.sql'
+    :/exceeded the maximum|too large|Payload/i.test(m)?'语音文件太大了，请录短一点'
+    :/mime type/i.test(m)?'服务器不接受这种音频格式':m||'语音发送失败');
+}
+async function voiceSend(){
+  if(!V.blob||V.sending)return;
+  V.sending=true;$('vsend').disabled=true;$('vdel').disabled=true;
+  const base=(V.mime.split(';')[0]||'audio/webm').toLowerCase(),ext=/mp4|m4a|aac/.test(base)?'m4a':/ogg/.test(base)?'ogg':/mpeg|mp3/.test(base)?'mp3':'webm';
+  const path=uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  let ok=false;
+  try{
+    // 上传时用不带 codecs 参数的类型（如 audio/webm），存储桶的格式白名单才认得
+    const up=await sb.storage.from(VOICE_BUCKET).upload(path,new Blob([V.blob],{type:base}),{contentType:base,cacheControl:'31536000'});
+    if(up.error)throw up.error;
+    try{
+      const it=norm('chat',await q(sb.from('chat_messages').insert({body:'',audio_path:path,audio_ms:V.ms}).select().single()));
+      if(!D.chat.some(x=>x.id===it.id))D.chat.push(it);
+      await signVoice([it]);ok=true;
+    }catch(e){try{await sb.storage.from(VOICE_BUCKET).remove([path])}catch(e2){}throw e} // 消息没发出去：把刚上传的文件删掉，不留垃圾
+  }catch(e){fail(voiceErr(e))}
+  V.sending=false;$('vsend').disabled=false;$('vdel').disabled=false;
+  if(ok){voiceReset();renderChat()}
+}
+async function signVoice(items){ // 为语音消息获取临时播放链接（私有桶里的文件必须用它才能播放）
+  const paths=[...new Set(items.filter(c=>c.audio&&!VURL.has(c.audio)).map(c=>c.audio))];if(!paths.length)return;
+  try{
+    const {data,error}=await sb.storage.from(VOICE_BUCKET).createSignedUrls(paths,21600);if(error)throw error;
+    (data||[]).forEach(d=>{if(d&&d.signedUrl)VURL.set(d.path,d.signedUrl)});
+  }catch(e){}
+}
+function paintVoice(w){
+  const id=+w.dataset.id,c=D.chat.find(x=>x.id===id);if(!c)return;
+  const act=VP.id===id,pct=act&&c.ms?Math.min(100,VA.currentTime*1000/c.ms*100):0;
+  w.classList.toggle('on',act&&VP.playing);
+  w.querySelector('.vplay').textContent=act&&VP.playing?'⏸':'▶';
+  w.querySelector('.vfill').style.width=pct+'%';
+  w.querySelector('.vtm').textContent=act?vDur(VA.currentTime*1000)+' / '+vDur(c.ms):vDur(c.ms);
+}
+const paintVoices=()=>document.querySelectorAll('#msgs .vb').forEach(paintVoice);
+function voiceEl(c){
+  const w=h('div','vb');w.dataset.id=c.id;
+  const b=h('button','vplay','▶');b.title='播放 / 暂停';b.onclick=()=>toggleVoice(c);
+  const bar=h('div','vbar');bar.appendChild(h('div','vfill'));
+  w.append(b,bar,h('span','vtm',''));paintVoice(w);return w;
+}
+async function toggleVoice(c){
+  if(VP.id===c.id){if(VA.paused)VA.play().catch(()=>{});else VA.pause();return}
+  VA.pause();VP={id:c.id,playing:false,retried:false};
+  let url=VURL.get(c.audio); // 链接已准备好时，下面的 play() 在点击的同一瞬间执行（iPhone 要求这样）
+  if(!url){paintVoices();await signVoice([c]);url=VURL.get(c.audio)}
+  if(!url){if(VP.id===c.id){VP={id:null,playing:false,retried:false};paintVoices();alert('这条语音暂时无法播放，请稍后再试')}return}
+  if(VP.id!==c.id)return; // 等链接的时候，用户又点了别的
+  VA.src=url;
+  try{await VA.play()}catch(e){if(e&&e.name==='NotAllowedError'){VP={id:null,playing:false,retried:false};paintVoices()}}
+}
+function voiceStopPlay(){VA.pause();VP={id:null,playing:false,retried:false};paintVoices()}
+function voiceGone(it){ // 语音消息被删除：停止播放，并删掉存储里的音频文件
+  if(VP.id===it.id)voiceStopPlay();
+  if(it.audio){VURL.delete(it.audio);try{Promise.resolve(sb.storage.from(VOICE_BUCKET).remove([it.audio])).catch(()=>{})}catch(e){}}
+}
+VA.onplay=()=>{VP.playing=true;paintVoices()};
+VA.onpause=()=>{VP.playing=false;paintVoices()};
+VA.onended=()=>{VP={id:null,playing:false,retried:false};paintVoices()};
+VA.ontimeupdate=()=>{const w=document.querySelector('#msgs .vb[data-id="'+VP.id+'"]');if(w)paintVoice(w)};
+VA.onerror=async()=>{ // 播放失败：多半是临时链接过期了，换一个再试一次；还不行就是设备不支持这个格式
+  const c=D.chat.find(x=>x.id===VP.id);if(!c)return;
+  if(VP.retried){VP={id:null,playing:false,retried:false};paintVoices();alert('这条语音无法播放（可能是当前设备不支持它的音频格式）');return}
+  VP.retried=true;VURL.delete(c.audio);await signVoice([c]);const u=VURL.get(c.audio);
+  if(u&&VP.id===c.id){VA.src=u;VA.play().catch(()=>{})}
+};
+$('mic').onclick=voiceStart;$('vcancel').onclick=()=>voiceStop(true);$('vstop').onclick=()=>voiceStop(false);$('vdel').onclick=voiceReset;$('vsend').onclick=voiceSend;
 
 /* ---- 注册开关（登录页根据它隐藏注册入口；管理员在「用户中心」里切换） ---- */
 async function signupNow(){try{return !!(await q(sb.rpc('signup_is_open')))}catch(e){return true}} // 查不到（还没运行 account.sql）时，按「开放」处理
