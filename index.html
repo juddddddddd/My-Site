@@ -300,7 +300,6 @@
   </section>
 
   <div class="cmenu hidden" id="cmenu"></div>
-  <div class="cmenu hidden" id="qpill"><button type="button">💬 引用</button></div>
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
@@ -468,7 +467,7 @@ function go(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   let main=false;navBtns.forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)main=true});
   $('more').classList.toggle('on',!main);
-  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu();hidePill()} // 离开聊天室：取消正在进行的录音，暂停播放
+  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu()} // 离开聊天室：取消正在进行的录音，暂停播放
   if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -584,7 +583,7 @@ function quoteEl(c){ // 消息下方附带的「被引用的消息」（点一�
   return q;
 }
 function renderChat(keep){ // keep=true：保持当前滚动位置；否则滚到最新一条
-  if(selInChat()){chatDirty=true;return} // 手机上正在选文字：先不重画（重画会让选中的文字消失），选完后自动补画
+  if(selInChat()){chatDirty=true;return} // 电脑上正在选文字：先不重画（重画会让选中的文字消失），选完后自动补画
   const box=$('msgs'),st=box.scrollTop;box.innerHTML='';const sg=statusGroups();
   if(!D.chat.length)box.appendChild(h('div','ph','暂无消息'));
   D.chat.forEach(c=>{
@@ -1731,9 +1730,9 @@ VA.onerror=async()=>{ // 播放失败：多半是临时链接过期了，换一�
 };
 $('mic').onclick=voiceStart;$('vcancel').onclick=()=>voiceStop(true);$('vstop').onclick=()=>voiceStop(false);$('vdel').onclick=voiceReset;$('vsend').onclick=voiceSend;
 
-/* ---- 聊天室：引用；手机上长按文字 = 选中文字（选中后出现「引用」）；长按语音 / 电脑上右键 = 菜单 ---- */
-let QT=null,chatDirty=false;              // QT：正在引用的消息 {id,uid,text}；chatDirty：选文字期间有更新没来得及重画
-const CM={id:null},PILL={id:null},LP={timer:0,x:0,y:0,fired:false,type:''};
+/* ---- 聊天室：引用；长按消息 / 电脑上右键 = 菜单（引用、复制） ---- */
+let QT=null,chatDirty=false;              // QT：正在引用的消息 {id,uid,text}；chatDirty：电脑上选着文字期间，有更新没来得及重画
+const CM={id:null},LP={timer:0,x:0,y:0,fired:false};
 const quoteText=c=>c.audio?'[语音 '+vDur(c.ms)+']':c.a;
 function setQuote(c){QT={id:c.id,uid:c.uid,text:quoteText(c)};paintQuote();$('mi').focus()}
 function paintQuote(){ // 输入框下方的引用预览
@@ -1751,7 +1750,7 @@ async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
 }
-// —— 菜单（长按语音 / 电脑上右键消息）
+// —— 菜单（长按消息 / 电脑上右键消息）
 function closeCmenu(){$('cmenu').classList.add('hidden');CM.id=null;document.querySelectorAll('#msgs .m.lp').forEach(x=>x.classList.remove('lp'))}
 function openCmenu(el){
   const id=+el.dataset.mid,c=D.chat.find(x=>x.id===id);if(!c)return;
@@ -1765,56 +1764,34 @@ function openCmenu(el){
   let top=r.top-mh-6;if(top<8)top=Math.min(r.bottom+6,innerHeight-mh-8);
   m.style.top=Math.max(8,top)+'px';m.style.left=Math.min(Math.max(8,(r.left+r.right)/2-mw/2),Math.max(8,innerWidth-mw-8))+'px';
 }
-// —— 选中文字
+// —— 电脑上选着文字时，暂不重画聊天记录（重画会让选中的文字消失）
 const selInChat=()=>{const s=getSelection();return !!(s&&s.rangeCount&&!s.isCollapsed&&s.anchorNode&&$('msgs').contains(s.anchorNode))};
 function clearSel(){const s=getSelection();if(s)s.removeAllRanges();chatDirty=false}
-function selMsg(){ // 当前选中的文字属于哪条消息（选到了多条消息，就不算）
-  const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return null;
-  const up=n=>n&&(n.nodeType===1?n:n.parentElement),a=up(s.anchorNode),f=up(s.focusNode);
-  const ma=a&&a.closest&&a.closest('#msgs .m'),mf=f&&f.closest&&f.closest('#msgs .m');
-  return ma&&ma===mf?ma:null;
-}
-function hidePill(){PILL.id=null;$('qpill').classList.add('hidden')}
-function updatePill(){ // 手机上选中了某条消息里的文字：在这条消息下面显示「引用」按钮（电脑上用右键菜单，不显示）
-  const el=selMsg(),p=$('qpill');
-  if(!el||curPage!=='chat'||LP.type==='mouse'||!LP.type){hidePill();return}
-  PILL.id=+el.dataset.mid;p.classList.remove('hidden');
-  const r=el.getBoundingClientRect(),bw=p.offsetWidth,bh=p.offsetHeight;
-  let top=r.bottom+6;if(top+bh>innerHeight-8)top=Math.max(8,r.top-bh-6);
-  p.style.top=top+'px';p.style.left=Math.min(Math.max(8,(r.left+r.right)/2-bw/2),Math.max(8,innerWidth-bw-8))+'px';
-}
 function lpCancel(){clearTimeout(LP.timer);LP.timer=0}
 (function(){
   const box=$('msgs');let selTimer=0;
   box.addEventListener('pointerdown',e=>{
-    LP.fired=false;lpCancel();LP.type=e.pointerType;
+    LP.fired=false;lpCancel();
     if(e.pointerType==='mouse'&&e.button!==0)return;
     const el=e.target.closest('.m');if(!el||e.target.closest('.x'))return;
-    if(e.pointerType!=='mouse'&&!el.querySelector('.vb'))return; // 手机上的文字消息：长按交给浏览器去「选中文字」
     LP.x=e.clientX;LP.y=e.clientY;LP.timer=setTimeout(()=>{LP.timer=0;LP.fired=true;openCmenu(el)},450);
   });
   box.addEventListener('pointermove',e=>{if(LP.timer&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>8)lpCancel()}); // 手指移动了：是在滚动，不是长按
   ['pointerup','pointercancel','pointerleave'].forEach(t=>box.addEventListener(t,lpCancel));
-  box.addEventListener('scroll',()=>{lpCancel();updatePill()});
+  box.addEventListener('scroll',lpCancel);
   box.addEventListener('contextmenu',e=>{
     const el=e.target.closest('.m');if(!el)return;
-    if(LP.type!=='mouse'&&LP.type&&!el.querySelector('.vb'))return; // 手机上的文字消息：保留浏览器自带的选中 / 复制菜单
-    e.preventDefault();openCmenu(el);
+    e.preventDefault();openCmenu(el); // 手机上长按、电脑上右键：都用我们自己的菜单
   });
   box.addEventListener('click',e=>{if(LP.fired){LP.fired=false;e.preventDefault();e.stopPropagation()}},true); // 长按松手后浏览器补发的 click：吃掉，免得误点播放键
   document.addEventListener('pointerdown',e=>{if(CM.id!==null&&!e.target.closest('#cmenu'))closeCmenu()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCmenu()});
-  window.addEventListener('resize',()=>{closeCmenu();updatePill()});
-  document.addEventListener('selectionchange',()=>{ // 选中的文字变了：更新「引用」按钮；选完了就把期间错过的更新补画出来
-    clearTimeout(selTimer);selTimer=setTimeout(()=>{updatePill();if(chatDirty&&!selInChat()){chatDirty=false;renderChat(true)}},120);
-  });
-  // 「引用」按钮：在按下的瞬间就执行（此时选中状态还在，不会因为点按钮而丢失）
-  $('qpill').addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();
-    const c=D.chat.find(x=>x.id===PILL.id);hidePill();clearSel();if(c){setQuote(c);renderChat(true)}
+  window.addEventListener('resize',closeCmenu);
+  document.addEventListener('selectionchange',()=>{ // 选完了（取消选择）就把期间错过的更新补画出来
+    clearTimeout(selTimer);selTimer=setTimeout(()=>{if(chatDirty&&!selInChat()){chatDirty=false;renderChat(true)}},120);
   });
 })();
-function resetChatExtras(){QT=null;paintQuote();closeCmenu();hidePill();lpCancel();chatDirty=false}
+function resetChatExtras(){QT=null;paintQuote();closeCmenu();lpCancel();chatDirty=false}
 
 /* ---- 注册开关（登录页根据它隐藏注册入口；管理员在「用户中心」里切换） ---- */
 async function signupNow(){try{return !!(await q(sb.rpc('signup_is_open')))}catch(e){return true}} // 查不到（还没运行 account.sql）时，按「开放」处理
