@@ -299,6 +299,11 @@
     </div>
   </section>
 
+  <div class="fmodal hidden" id="stm"><div class="card">
+    <div class="ph" style="font-size:13px;margin-bottom:8px">长按文字即可选中，拖动两端调整范围，再用系统菜单复制。</div>
+    <div class="selbox" id="stt"></div>
+    <div class="send" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="stc">关闭</button></div>
+  </div></div>
   <div class="cmenu hidden" id="cmenu"></div>
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
@@ -467,7 +472,7 @@ function go(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   let main=false;navBtns.forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)main=true});
   $('more').classList.toggle('on',!main);
-  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu()} // 离开聊天室：取消正在进行的录音，暂停播放
+  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu();closeSelText()} // 离开聊天室：取消正在进行的录音，暂停播放
   if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -1758,12 +1763,16 @@ function openCmenu(el){
   closeCmenu();CM.id=id;el.classList.add('lp');m.innerHTML='';
   const add=(label,fn)=>{const b=h('button','',label);b.onclick=()=>{closeCmenu();fn()};m.appendChild(b)};
   add('💬 引用',()=>setQuote(c));
+  if(!c.audio&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)add('📝 选择文字',()=>openSelText(c.a)); // 手机上消息本身不能直接选中，在弹窗里选
   if(!c.audio)add('📋 复制',()=>copyText(c.a));
   m.classList.remove('hidden');
   const r=el.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
   let top=r.top-mh-6;if(top<8)top=Math.min(r.bottom+6,innerHeight-mh-8);
   m.style.top=Math.max(8,top)+'px';m.style.left=Math.min(Math.max(8,(r.left+r.right)/2-mw/2),Math.max(8,innerWidth-mw-8))+'px';
 }
+// —— 「选择文字」弹窗：把整条消息放进一个可以选中文字的框里（手机上消息气泡本身不可选，否则会和长按菜单冲突）
+function openSelText(t){$('stt').textContent=t;$('stm').classList.remove('hidden')}
+function closeSelText(){$('stm').classList.add('hidden');$('stt').textContent='';const s=getSelection();if(s)s.removeAllRanges()}
 // —— 电脑上选着文字时，暂不重画聊天记录（重画会让选中的文字消失）
 const selInChat=()=>{const s=getSelection();return !!(s&&s.rangeCount&&!s.isCollapsed&&s.anchorNode&&$('msgs').contains(s.anchorNode))};
 function clearSel(){const s=getSelection();if(s)s.removeAllRanges();chatDirty=false}
@@ -1785,13 +1794,15 @@ function lpCancel(){clearTimeout(LP.timer);LP.timer=0}
   });
   box.addEventListener('click',e=>{if(LP.fired){LP.fired=false;e.preventDefault();e.stopPropagation()}},true); // 长按松手后浏览器补发的 click：吃掉，免得误点播放键
   document.addEventListener('pointerdown',e=>{if(CM.id!==null&&!e.target.closest('#cmenu'))closeCmenu()},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCmenu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCmenu();closeSelText()}});
+  $('stc').onclick=closeSelText;
+  $('stm').addEventListener('pointerdown',e=>{if(e.target===$('stm'))closeSelText()}); // 点弹窗外面的暗处关闭（用 pointerdown：拖动选择时手指滑到框外松开，不会误关）
   window.addEventListener('resize',closeCmenu);
   document.addEventListener('selectionchange',()=>{ // 选完了（取消选择）就把期间错过的更新补画出来
     clearTimeout(selTimer);selTimer=setTimeout(()=>{if(chatDirty&&!selInChat()){chatDirty=false;renderChat(true)}},120);
   });
 })();
-function resetChatExtras(){QT=null;paintQuote();closeCmenu();lpCancel();chatDirty=false}
+function resetChatExtras(){QT=null;paintQuote();closeCmenu();closeSelText();lpCancel();chatDirty=false}
 
 /* ---- 注册开关（登录页根据它隐藏注册入口；管理员在「用户中心」里切换） ---- */
 async function signupNow(){try{return !!(await q(sb.rpc('signup_is_open')))}catch(e){return true}} // 查不到（还没运行 account.sql）时，按「开放」处理
