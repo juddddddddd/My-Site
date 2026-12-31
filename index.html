@@ -299,6 +299,29 @@
     </div>
   </section>
 
+  <section id="shop">
+    <div class="card mtabs">
+      <button class="mtab on" id="shtM">🛒 商城</button>
+      <button class="mtab" id="shtS">🏪 我的小店</button>
+    </div>
+    <div class="card shbar"><span>🥬 我的蔬菜 <span class="ph" style="font-size:12px">（来自「种菜」）</span></span><b id="shbal">0</b></div>
+    <div class="list hidden" id="shvM"><div id="shmall" class="list"></div></div>
+    <div class="hidden" id="shvS" style="display:grid;gap:14px">
+      <div class="card" style="display:grid;gap:10px">
+        <div class="row" style="align-items:center"><b>上架新商品</b><span class="ph" id="shlim" style="font-size:13px"></span></div>
+        <input id="shnn" maxlength="20" placeholder="商品名称（最多 20 字）">
+        <input id="shnt" maxlength="60" placeholder="商品说明（选填，最多 60 字）">
+        <input id="shnp" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="价格：多少个蔬菜（1–9999）">
+        <div class="send"><button class="btn" id="shadd">＋ 上架</button></div>
+        <div class="err" id="shnerr"></div>
+      </div>
+      <div class="sh">我的商品</div>
+      <div class="list" id="shmine"></div>
+      <div class="sh">交易记录</div>
+      <div class="list" id="shord"></div>
+    </div>
+  </section>
+
   <section id="mail">
     <div class="card mtabs">
       <button class="mtab on" id="mltI">📥 收信<span class="mcnt hidden" id="mlc"></span></button>
@@ -343,6 +366,7 @@
     <div class="selbox" id="stt"></div>
     <div class="send" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="stc">关闭</button></div>
   </div></div>
+  <div class="toast" id="shtoast"></div>
   <div class="cmenu hidden" id="cmenu"></div>
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
@@ -354,6 +378,7 @@
     <button class="ditem" data-t="feed"><span class="ic">✨</span>动态</button>
     <button class="ditem" data-t="clock"><span class="ic">🌍</span>世界时钟</button>
     <button class="ditem" data-t="farm"><span class="ic">🌱</span>种菜</button>
+    <button class="ditem" data-t="shop"><span class="ic">🛒</span>商城</button>
     <button class="ditem" data-t="memo"><span class="ic">📒</span>备忘录</button>
     <button class="ditem" data-t="map"><span class="ic">🗺️</span>地图</button>
     <button class="ditem" data-t="mail"><span class="ic">✉️</span>信箱</button>
@@ -497,7 +522,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();resetVoice();resetMail();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();resetVoice();resetMail();resetShop();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -512,7 +537,7 @@ function go(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   let main=false;navBtns.forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)main=true});
   $('more').classList.toggle('on',!main);
-  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu();closeSelText()} // 离开聊天室：取消正在进行的录音，暂停播放
+  curPage=t;t==='clock'?startClock():stopClock();t==='farm'?startFarm():stopFarm();t==='shop'?startShop():stopShop();if(t!=='chat'){voiceStop(true);VA.pause();closeCmenu();closeSelText()} // 离开聊天室：取消正在进行的录音，暂停播放
   if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -958,7 +983,7 @@ $('dtd').onclick=()=>{const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.g
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo','map','mail'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo','map','mail']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo','map','mail'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo','map','mail','shop']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
@@ -967,9 +992,9 @@ async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.a
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
 async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();VURL.clear();signVoice(D.chat);renderCal();renderStatus()}
-const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap,mail:reloadMail};
+const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap,mail:reloadMail,shop:reloadShop};
 const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen',map:'map_mark_seen'}; // 动态、备忘录有自己的已读记录
-async function markSeen(p){if(p==='mail')return; // 信箱的红点 = 有没打开过的信，要等真的打开信才消失
+async function markSeen(p){if(p==='mail'||p==='shop')return; // 信箱的红点 = 有没打开过的信，要等真的打开信才消失
   unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
 async function openPage(p){
   if(!uid||!RELOAD[p])return; // 世界时钟这类没有「新内容」提示的页面，不需要标记已读
@@ -1845,6 +1870,163 @@ function lpCancel(){clearTimeout(LP.timer);LP.timer=0}
   });
 })();
 function resetChatExtras(){QT=null;paintQuote();closeCmenu();closeSelText();lpCancel();chatDirty=false}
+
+/* ---- 商城：每个人一家小店，用「种菜」里的蔬菜买卖 ---- */
+// 蔬菜的增减、销量、「最多同时上架 5 件」「不能买自己的」都由数据库里的函数保证（见 shop.sql），这里只负责界面。
+const SH={view:'mall',cur:null,curName:'',shops:[],items:[],mine:[],orders:[],bal:0,edit:null,busy:false,err:'',timer:0};
+let shToastT=0;
+function shToast(t,bad){const e=$('shtoast');e.textContent=t;e.classList.toggle('bad',!!bad);e.classList.add('on');clearTimeout(shToastT);shToastT=setTimeout(()=>e.classList.remove('on'),bad?3200:2200)}
+function shopErr(e){ // 把数据库返回的技术错误换成看得懂的话
+  const m=(e&&e.message)||'';
+  return /Could not find the function|schema cache/i.test(m)?'商城功能还没有开通：请先在 Supabase 运行 shop.sql'
+    :/not enough veggies/.test(m)?'蔬菜不够'
+    :/price changed/.test(m)?'商品的价格刚刚被卖家修改了，已经为你刷新，请重新确认'
+    :/item not available/.test(m)?'这件商品已经下架或不存在了'
+    :/own item/.test(m)?'不能购买自己的商品'
+    :/listing limit/.test(m)?'最多同时上架 5 件商品，请先下架一件'
+    :/item limit/.test(m)?'商品太多了（含已下架的最多 30 件），请先删除一些'
+    :/bad name/.test(m)?'商品名称需要 1 到 20 个字'
+    :/bad note/.test(m)?'商品说明最多 60 个字'
+    :/bad price/.test(m)?'价格需要是 1 到 9999 之间的整数'
+    :/item not found/.test(m)?'找不到这件商品（可能已经被删除）':(m||'操作失败');
+}
+async function reloadShop(){
+  try{
+    const [bal,shops,mine,orders]=await Promise.all([q(sb.rpc('shop_balance')),q(sb.rpc('shop_list')),q(sb.rpc('shop_my_items')),q(sb.rpc('shop_orders'))]);
+    SH.bal=bal;SH.shops=shops||[];SH.mine=mine||[];SH.orders=orders||[];SH.err='';
+    if(SH.cur){ // 正在看某家店：一起刷新它的商品
+      const s=SH.shops.find(x=>x.owner_id===SH.cur);
+      if(s){SH.curName=s.owner_name;SH.items=(await q(sb.rpc('shop_items_of',{p_owner:SH.cur})))||[]}else{SH.cur=null;SH.items=[]}
+    }
+  }catch(e){SH.err=shopErr(e)}
+  renderShop();
+}
+function resetShop(){SH.view='mall';SH.cur=null;SH.items=[];SH.shops=[];SH.mine=[];SH.orders=[];SH.bal=0;SH.edit=null;SH.busy=false;SH.err='';['shnn','shnt','shnp'].forEach(i=>$(i).value='');note('shnerr','');renderShop()}
+function startShop(){clearInterval(SH.timer);SH.timer=setInterval(shopTick,15000)}
+function stopShop(){clearInterval(SH.timer);SH.timer=0}
+const shFormDirty=()=>!!($('shnn').value||$('shnt').value||$('shnp').value);
+async function shopTick(){ // 页面开着时，每 15 秒刷新一次（别人买了我的东西，蔬菜和销量会自动更新）；正在编辑 / 填表时只更新蔬菜数
+  if(curPage!=='shop'||!uid||SH.busy)return;
+  try{if(SH.edit||shFormDirty()){SH.bal=await q(sb.rpc('shop_balance'));paintBal()}else await reloadShop()}catch(e){}
+}
+const paintBal=()=>{$('shbal').textContent=SH.bal};
+function renderShop(){
+  $('shtM').classList.toggle('on',SH.view==='mall');$('shtS').classList.toggle('on',SH.view==='mine');
+  $('shvM').classList.toggle('hidden',SH.view!=='mall');$('shvS').classList.toggle('hidden',SH.view!=='mine');
+  paintBal();renderMall();renderMine();
+}
+// —— 商城：每个人的店 / 点进某家店
+async function openShop(s){SH.cur=s.owner_id;SH.curName=s.owner_name;SH.items=[];renderShop();
+  try{SH.items=(await q(sb.rpc('shop_items_of',{p_owner:s.owner_id})))||[]}catch(e){shToast(shopErr(e),true)}renderShop()}
+const shopTitle=(id,name)=>id===uid?'我的小店':name+'的小店';
+function renderMall(){
+  const box=$('shmall');box.innerHTML='';
+  if(SH.err){box.appendChild(h('div','card err',SH.err));return}
+  if(SH.cur===null){
+    if(!SH.shops.length)box.appendChild(h('div','card ph','还没有店铺。'));
+    SH.shops.forEach(s=>{
+      const el=h('div','card shop-card'),l=h('div','');
+      l.append(h('b','',shopTitle(s.owner_id,s.owner_name)),h('div','ph',s.listed_count?'在售 '+s.listed_count+' 件 · 累计售出 '+s.sales_total+' 件':'暂时没有在售的商品'));
+      el.append(l,h('span','ph','›'));el.onclick=()=>openShop(s);box.appendChild(el);
+    });
+    return;
+  }
+  const me=SH.cur===uid,bk=h('button','btn ghost sm','← 返回商城');bk.onclick=()=>{SH.cur=null;SH.items=[];renderShop()};
+  box.appendChild(bk);box.appendChild(h('div','sh',shopTitle(SH.cur,SH.curName)));
+  if(me)box.appendChild(h('div','card ph','这是你自己的小店，不能购买自己的商品。想上架或改价，请去「我的小店」。'));
+  else if(!SH.items.length)box.appendChild(h('div','card ph','这家店还没有上架商品。'));
+  if(me&&!SH.items.length)box.appendChild(h('div','card ph','你还没有上架商品。'));
+  SH.items.forEach(it=>{
+    const el=h('div','card shi'),top=h('div','shtop');
+    top.append(h('b','',it.name),h('span','price','🥬 '+it.price));el.appendChild(top);
+    if(it.note)el.appendChild(h('div','ph',it.note));
+    const ft=h('div','shtop');ft.appendChild(h('span','ph','已售 '+it.sales+' 件'));
+    if(!me){const b=h('button','btn sm','购买');b.onclick=()=>shopBuy(it);ft.appendChild(b)}
+    el.appendChild(ft);box.appendChild(el);
+  });
+}
+async function shopBuy(it){
+  if(SH.busy)return;
+  if(SH.bal<it.price){ // 先向服务器确认一次最新余额，免得显示的数字过时而误报
+    try{SH.bal=await q(sb.rpc('shop_balance'));paintBal()}catch(e){}
+    if(SH.bal<it.price){shToast('蔬菜不够（需要 '+it.price+'，你现在有 '+SH.bal+'）',true);return}
+  }
+  if(!confirm('用 '+it.price+' 个蔬菜购买「'+it.name+'」？'))return;
+  SH.busy=true;
+  try{
+    SH.bal=await q(sb.rpc('shop_buy',{p_id:it.item_id,p_price:it.price}));
+    shToast('购买成功：「'+it.name+'」，花了 '+it.price+' 个蔬菜');
+  }catch(e){
+    const m=shopErr(e);shToast(/蔬菜不够/.test(m)?'蔬菜不够（需要 '+it.price+'）':m,true);
+  }
+  SH.busy=false;await reloadShop(); // 不管成功失败都刷新：余额、销量、价格都以服务器为准
+}
+// —— 我的小店
+function shopFail(e){shToast(shopErr(e),true)}
+function renderMine(){
+  const nL=SH.mine.filter(x=>x.listed).length,tot=SH.mine.reduce((a,x)=>a+x.sales,0);
+  $('shlim').textContent='在售 '+nL+' / 5 · 累计售出 '+tot+' 件'+(nL>=5?'（已满，请先下架一件）':'');
+  $('shadd').disabled=nL>=5;
+  const box=$('shmine');box.innerHTML='';
+  if(!SH.mine.length)box.appendChild(h('div','card ph','还没有商品。在上面填写名称和价格，点「上架」。'));
+  SH.mine.forEach(it=>box.appendChild(myItemEl(it,nL)));
+  const ob=$('shord');ob.innerHTML='';
+  if(!SH.orders.length)ob.appendChild(h('div','card ph','还没有交易记录。'));
+  SH.orders.forEach(o=>{
+    const buy=o.kind==='buy',el=h('div','card shi'),top=h('div','shtop');
+    top.append(h('span','',(buy?'🛍️ 买到 ':'💰 卖出 ')+'「'+o.item_name+'」'),h('b',buy?'price out':'price in',(buy?'−':'+')+o.price+' 🥬'));
+    el.append(top,h('div','ph',(buy?'卖家：':'买家：')+o.other_name+' · '+mailT(o.created_at)));ob.appendChild(el);
+  });
+}
+function myItemEl(it,nL){
+  const el=h('div','card shi'+(it.listed?'':' off'));
+  if(SH.edit&&SH.edit.id===it.item_id){ // 编辑：名称、说明、价格（随时可以改价）
+    const e=SH.edit,box=h('div','shedit');
+    const n=h('input');n.maxLength=20;n.value=e.name;n.placeholder='商品名称';n.oninput=()=>{e.name=n.value};
+    const t=h('input');t.maxLength=60;t.value=e.note;t.placeholder='商品说明（选填）';t.oninput=()=>{e.note=t.value};
+    const pr=h('input');pr.type='number';pr.min=1;pr.max=9999;pr.step=1;pr.value=e.price;pr.placeholder='价格（蔬菜数量）';pr.oninput=()=>{e.price=pr.value};
+    const sv=h('button','btn sm','保存'),cn=h('button','btn ghost sm','取消'),bt=h('div','mlbtns');
+    sv.onclick=()=>shopSaveEdit();cn.onclick=()=>{SH.edit=null;renderMine()};bt.append(sv,cn);box.append(n,t,pr,bt);el.appendChild(box);return el;
+  }
+  const top=h('div','shtop'),l=h('b','',it.name);l.appendChild(h('span','tag',it.listed?'在售':'已下架'));
+  top.append(l,h('span','price','🥬 '+it.price));el.appendChild(top);
+  if(it.note)el.appendChild(h('div','ph',it.note));
+  el.appendChild(h('div','ph','已售 '+it.sales+' 件'));
+  const bt=h('div','mlbtns'),ed=h('button','btn ghost sm','✎ 改价 / 编辑'),tg=h('button','btn ghost sm',it.listed?'下架':'重新上架'),dl=h('button','btn ghost sm','删除');
+  ed.onclick=()=>{SH.edit={id:it.item_id,name:it.name,note:it.note,price:String(it.price)};renderMine()};
+  tg.onclick=()=>shopToggle(it,nL);dl.onclick=()=>shopDelete(it);
+  bt.append(ed,tg,dl);el.appendChild(bt);return el;
+}
+const shopPrice=v=>{const n=Number(v);return (String(v).trim()!==''&&Number.isInteger(n)&&n>=1&&n<=9999)?n:null};
+async function shopAdd(){
+  note('shnerr','');
+  const name=$('shnn').value.trim(),nt=$('shnt').value.trim(),price=shopPrice($('shnp').value);
+  if(!name){note('shnerr','请填写商品名称');return}
+  if(price===null){note('shnerr','价格需要是 1 到 9999 之间的整数');return}
+  $('shadd').disabled=true;
+  try{await q(sb.rpc('shop_save',{p_id:null,p_name:name,p_note:nt,p_price:price}));['shnn','shnt','shnp'].forEach(i=>$(i).value='');shToast('已上架「'+name+'」');await reloadShop()}
+  catch(e){note('shnerr',shopErr(e));$('shadd').disabled=false}
+}
+async function shopSaveEdit(){
+  const e=SH.edit;if(!e)return;const name=String(e.name).trim(),price=shopPrice(e.price);
+  if(!name){shToast('请填写商品名称',true);return}
+  if(price===null){shToast('价格需要是 1 到 9999 之间的整数',true);return}
+  try{await q(sb.rpc('shop_save',{p_id:e.id,p_name:name,p_note:String(e.note).trim(),p_price:price}));SH.edit=null;shToast('已保存');await reloadShop()}
+  catch(er){shopFail(er)}
+}
+async function shopToggle(it){
+  try{await q(sb.rpc('shop_set_listed',{p_id:it.item_id,p_listed:!it.listed}));shToast(it.listed?'已下架「'+it.name+'」':'已重新上架「'+it.name+'」');await reloadShop()}
+  catch(e){shopFail(e)}
+}
+async function shopDelete(it){
+  if(!confirm('删除「'+it.name+'」？（销量记录会一起删除，已有的交易记录不受影响）'))return;
+  try{await q(sb.rpc('shop_delete',{p_id:it.item_id}));if(SH.edit&&SH.edit.id===it.item_id)SH.edit=null;await reloadShop()}
+  catch(e){shopFail(e)}
+}
+$('shtM').onclick=()=>{SH.view='mall';renderShop()};
+$('shtS').onclick=()=>{SH.view='mine';renderShop()};
+$('shadd').onclick=shopAdd;
+$('shnp').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();shopAdd()}};
 
 /* ---- 信箱：写信（选收信人、选对方收到信的时间）/ 收信 ---- */
 // 信存在数据库里，「没到送达时间对方就看不到」由数据库保证（见 mail.sql）；这里只负责界面。

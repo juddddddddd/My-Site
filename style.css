@@ -329,3 +329,19 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 .mlprev{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .mlbody{white-space:pre-wrap;word-break:break-word;line-height:1.8;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .mlbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* shop (商城) */
+.shbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.shbar b{font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}
+.shop-card{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shop-card:hover{background:var(--soft)}
+.shi{display:grid;gap:6px}
+.shi.off{opacity:.7}
+.shtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-weight:700;color:var(--acc);white-space:nowrap}
+.price.in{color:#2f9e44}
+.price.out{color:#e5484d}
+.shedit{display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:12px;background:#2b2f33;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;text-align:center}
+.toast.on{opacity:1}
+.toast.bad{background:#c0392b}
