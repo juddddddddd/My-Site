@@ -299,6 +299,45 @@
     </div>
   </section>
 
+  <section id="mail">
+    <div class="card mtabs">
+      <button class="mtab on" id="mltI">📥 收信<span class="mcnt hidden" id="mlc"></span></button>
+      <button class="mtab" id="mltW">✍️ 写信</button>
+    </div>
+    <div class="list hidden" id="mlvI"><div id="mlinbox" class="list"></div></div>
+    <div class="hidden" id="mlvW" style="display:grid;gap:14px">
+      <div class="card" style="display:grid;gap:14px">
+        <div>
+          <b>收信人</b> <span class="ph" id="mlton" style="font-size:13px"></span>
+          <div class="chips" id="mlto"></div>
+        </div>
+        <div>
+          <b>对方收到信的时间</b>
+          <div><div class="seg"><button type="button" class="segb on" id="mlnow">立即送达</button><button type="button" class="segb" id="mllater">定时送达</button></div></div>
+          <div class="hidden" id="mlwhen" style="margin-top:10px;display:grid;gap:8px">
+            <input type="datetime-local" id="mlat">
+            <div class="chips" style="margin-top:0">
+              <button type="button" class="chip" data-q="morning">明早 8:00</button>
+              <button type="button" class="chip" data-q="week">一周后</button>
+              <button type="button" class="chip" data-q="month">一个月后</button>
+              <button type="button" class="chip" data-q="year">一年后</button>
+            </div>
+            <div class="ph" id="mlats" style="font-size:13px"></div>
+          </div>
+        </div>
+        <div>
+          <input id="mlsj" maxlength="60" placeholder="标题（选填）">
+          <textarea id="mlbd" class="mlbd" maxlength="5000" placeholder="写下想说的话…"></textarea>
+          <div class="ph" id="mlbc" style="text-align:right;font-size:12px">0 / 5000</div>
+        </div>
+        <div class="send"><button class="btn" id="mlsend">✉️ 寄出</button></div>
+        <div class="err" id="mlerr"></div>
+      </div>
+      <div class="sh">我写的信</div>
+      <div class="list" id="mlsent"></div>
+    </div>
+  </section>
+
   <div class="fmodal hidden" id="stm"><div class="card">
     <div class="ph" style="font-size:13px;margin-bottom:8px">长按文字即可选中，拖动两端调整范围，再用系统菜单复制。</div>
     <div class="selbox" id="stt"></div>
@@ -317,6 +356,7 @@
     <button class="ditem" data-t="farm"><span class="ic">🌱</span>种菜</button>
     <button class="ditem" data-t="memo"><span class="ic">📒</span>备忘录</button>
     <button class="ditem" data-t="map"><span class="ic">🗺️</span>地图</button>
+    <button class="ditem" data-t="mail"><span class="ic">✉️</span>信箱</button>
     <button class="ditem" data-t="log"><span class="ic">📋</span>更新日志</button>
   </aside>
 
@@ -457,7 +497,7 @@ async function login(){
 $('go').onclick=login;
 $('sw').onclick=()=>mode(!reg);
 $('p').onkeydown=e=>{if(e.key==='Enter')login()};
-function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();resetVoice();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
+function reset(){unsub();stopDots();stopClock();stopFarm();resetFarm();resetLogForm();closeReason();closeHome();resetDiary();resetEventForm();resetPresetForm();resetStatusForm();resetCityForm();resetFeed();resetMemo();resetMap();resetAccount();resetVoice();resetMail();user=null;uid=null;admin=false;D=EMPTY();P={};renderAll();syncStatus();show();refreshSignup()}
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}reset()};
 if(!configured){$('err').textContent='尚未配置 Supabase：请编辑 config.js';$('go').disabled=true;show()}
 else{
@@ -918,7 +958,7 @@ $('dtd').onclick=()=>{const t=new Date();dsel=ymd(t);dcy=t.getFullYear();dcm=t.g
 
 /* ---- 消息提示（小红点）：每个用户各自记录每个页面「上次看到什么时候」 ---- */
 let curPage='home',unread=new Set(),dotTimer=null;
-const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo','map'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo','map']); // ALWAYS：这几页每次打开都刷新
+const DRAWER_PAGES=['board','diary','status','log','clock','farm','feed','memo','map','mail'],ALWAYS=new Set(['home','board','log','diary','calendar','chat','feed','memo','map','mail']); // ALWAYS：这几页每次打开都刷新
 function renderDots(){
   document.querySelectorAll('nav button[data-t],.ditem[data-t]').forEach(b=>b.classList.toggle('hasdot',unread.has(b.dataset.t)));
   $('more').classList.toggle('hasdot',DRAWER_PAGES.some(p=>unread.has(p))); // 「更多」里有页面有新内容时，「更多」也亮红点
@@ -927,9 +967,10 @@ async function reloadEvents(){await loadProfiles();const [ev,st]=await Promise.a
 async function reloadCountdowns(){await loadProfiles();D.countdown=(await q(sb.from('countdowns').select('*'))).map(r=>norm('countdown',r));renderCd()}
 async function reloadStatuses(){await loadProfiles();D.status=(await q(sb.from('statuses').select('*'))).map(r=>norm('status',r));D.preset=await q(sb.from('status_presets').select('*').order('sort_order').order('id'));renderStatus();renderCal();renderChat()}
 async function reloadChat(){await loadProfiles();const [ms,st]=await Promise.all([q(sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('statuses').select('*'))]);D.chat=ms.reverse().map(r=>norm('chat',r));D.status=st.map(r=>norm('status',r));renderChat();VURL.clear();signVoice(D.chat);renderCal();renderStatus()}
-const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap};
+const RELOAD={home:reloadHome,board:reloadBoard,log:reloadLog,diary:reloadDiary,calendar:reloadEvents,countdown:reloadCountdowns,status:reloadStatuses,chat:reloadChat,clock:reloadCities,feed:reloadFeed,memo:reloadMemo,map:reloadMap,mail:reloadMail};
 const SEEN_RPC={feed:'feed_mark_seen',memo:'memo_mark_seen',map:'map_mark_seen'}; // 动态、备忘录有自己的已读记录
-async function markSeen(p){unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
+async function markSeen(p){if(p==='mail')return; // 信箱的红点 = 有没打开过的信，要等真的打开信才消失
+  unread.delete(p);renderDots();try{await (SEEN_RPC[p]?q(sb.rpc(SEEN_RPC[p])):q(sb.rpc('mark_seen',{p})))}catch(e){}}
 async function openPage(p){
   if(!uid||!RELOAD[p])return; // 世界时钟这类没有「新内容」提示的页面，不需要标记已读
   if(ALWAYS.has(p)||unread.has(p)){try{await RELOAD[p]()}catch(e){return}} // 有新内容的页面，先刷新再标记已读
@@ -942,6 +983,7 @@ async function pollDots(){
     try{const fb=(curPage==='farm'&&farm)?farm.badges:await q(sb.rpc('farm_badges'));if(fb.task||fb.rank||fb.msg)unread.add('farm')}catch(e){}
     try{if(await q(sb.rpc('feed_badge')))unread.add('feed')}catch(e){} // 动态：别人发了新帖子/评论
     try{if(await q(sb.rpc('memo_badge')))unread.add('memo')}catch(e){} // 备忘录：别人发布/修改了可见的任务或笔记
+    try{if(await q(sb.rpc('mail_badge')))unread.add('mail')}catch(e){} // 信箱：有已经送达、还没打开的信
     try{if(await q(sb.rpc('map_badge')))unread.add('map')}catch(e){} // 地图：别人新建/修改了可见的地点 // 种菜：每日任务/排行榜/消息任意一个有红点，「种菜」就亮红点
     if(unread.has(curPage))await openPage(curPage); // 正在看的页面有新内容：直接刷新并标记已读，不亮红点
     renderDots();
@@ -1803,6 +1845,157 @@ function lpCancel(){clearTimeout(LP.timer);LP.timer=0}
   });
 })();
 function resetChatExtras(){QT=null;paintQuote();closeCmenu();closeSelText();lpCancel();chatDirty=false}
+
+/* ---- 信箱：写信（选收信人、选对方收到信的时间）/ 收信 ---- */
+// 信存在数据库里，「没到送达时间对方就看不到」由数据库保证（见 mail.sql）；这里只负责界面。
+const M={inbox:[],sent:[],view:'inbox',open:new Set(),sopen:new Set(),to:new Set(),later:false,err:''};
+const mailT=iso=>{const d=new Date(iso);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const localInput=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+function mailErr(e){ // 把数据库返回的技术错误换成看得懂的话
+  const m=(e&&e.message)||'';
+  return /Could not find the function|schema cache/i.test(m)?'信箱功能还没有开通：请先在 Supabase 运行 mail.sql'
+    :/bad recipients/.test(m)?'收信人不对，请重新选择'
+    :/bad body/.test(m)?'信的内容需要 1 到 5000 字'
+    :/bad subject/.test(m)?'标题最多 60 个字'
+    :/bad time/.test(m)?'送达时间太遥远了（最多 20 年）'
+    :/letter limit/.test(m)?'你寄出的信已经太多了（最多 1000 封），请先删掉一些':(m||'操作失败');
+}
+async function reloadMail(){
+  try{
+    await loadProfiles();
+    const [a,b]=await Promise.all([q(sb.rpc('letters_inbox')),q(sb.rpc('letters_sent'))]);
+    M.inbox=a||[];M.sent=b||[];M.err='';
+  }catch(e){M.err=mailErr(e)}
+  renderMail();
+}
+function resetMail(){
+  M.inbox=[];M.sent=[];M.view='inbox';M.open.clear();M.sopen.clear();M.to.clear();M.later=false;M.err='';
+  ['mlsj','mlbd','mlat'].forEach(i=>$(i).value='');note('mlerr','');renderMail();
+}
+function renderMail(){
+  const nUn=M.inbox.filter(l=>!l.read_at).length;
+  $('mltI').classList.toggle('on',M.view==='inbox');$('mltW').classList.toggle('on',M.view==='write');
+  $('mlvI').classList.toggle('hidden',M.view!=='inbox');$('mlvW').classList.toggle('hidden',M.view!=='write');
+  const c=$('mlc');c.textContent=nUn;c.classList.toggle('hidden',!nUn);
+  renderInbox();renderSent();renderMailTo();paintWhen();
+}
+function renderInbox(){
+  const box=$('mlinbox');box.innerHTML='';
+  if(M.err){box.appendChild(h('div','card err',M.err));return}
+  if(!M.inbox.length){box.appendChild(h('div','card ph','还没有收到信。'));return}
+  M.inbox.forEach(l=>box.appendChild(mailItem(l)));
+}
+function mailItem(l){
+  const un=!l.read_at,open=M.open.has(l.letter_id),el=h('div','card mli'+(un?' unread':''));
+  const tog=()=>{if(open)M.open.delete(l.letter_id);else{M.open.add(l.letter_id);if(un)mailRead(l)}renderMail()};
+  const hd=h('div','mlh');hd.append(h('span','mdot'),h('span','mli-ic',un?'✉️':'📖'),h('b','',l.sender_name),h('span','ph',' · '+mailT(l.deliver_at)));hd.onclick=tog;
+  const sj=h('div','mls',l.subject||'（无标题）');sj.onclick=tog;
+  el.append(hd,sj);
+  if(!open){const pv=h('div','mlprev',String(l.body).replace(/\s+/g,' ').slice(0,80));pv.onclick=tog;el.appendChild(pv)}
+  else{
+    el.appendChild(h('div','mlbody',l.body));
+    el.appendChild(h('div','ph','收信人：'+(l.recipients||[]).join('、')));
+    const r=h('button','btn sm','↩ 回信');r.onclick=()=>mailReply(l);
+    const d=h('button','btn ghost sm','删除');d.onclick=()=>mailHide(l);
+    const ft=h('div','mlbtns');ft.append(r,d);el.appendChild(ft);
+  }
+  return el;
+}
+async function mailRead(l){ // 打开一封没读过的信：标记已读
+  l.read_at=new Date().toISOString();
+  try{await q(sb.rpc('letter_mark_read',{p_id:l.letter_id}))}catch(e){l.read_at=null}
+  if(!M.inbox.some(x=>!x.read_at)){unread.delete('mail');renderDots()}
+  renderMail();
+}
+async function mailHide(l){
+  if(!confirm('从信箱里删除这封信？（对方的信箱不受影响）'))return;
+  try{await q(sb.rpc('letter_hide',{p_id:l.letter_id}));M.inbox=M.inbox.filter(x=>x.letter_id!==l.letter_id);
+    if(!M.inbox.some(x=>!x.read_at)){unread.delete('mail');renderDots()}renderMail()}
+  catch(e){fail(new Error(mailErr(e)))}
+}
+function mailReply(l){ // 回信：收信人 = 原寄信人，标题加「回：」
+  M.to=new Set([l.sender_id]);M.later=false;
+  $('mlsj').value=(l.subject||'').startsWith('回：')?l.subject:('回：'+(l.subject||'')).slice(0,60);
+  M.view='write';renderMail();$('mlbd').focus();
+}
+function renderSent(){
+  const box=$('mlsent');box.innerHTML='';
+  if(!M.sent.length){box.appendChild(h('div','card ph','还没有写过信。'));return}
+  M.sent.forEach(l=>{
+    const later=new Date(l.deliver_at)>Date.now(),open=M.sopen.has(l.letter_id),el=h('div','card mli');
+    const tog=()=>{open?M.sopen.delete(l.letter_id):M.sopen.add(l.letter_id);renderSent()};
+    const hd=h('div','mlh');hd.append(h('span','mli-ic',later?'⏳':'✅'),h('b','mls',l.subject||'（无标题）'));hd.onclick=tog;
+    el.append(hd,h('div','ph','致：'+(l.recipients||[]).join('、')),h('div','ph',later?'将于 '+mailT(l.deliver_at)+' 送达':'已于 '+mailT(l.deliver_at)+' 送达'));
+    if(open)el.appendChild(h('div','mlbody',l.body));
+    const b=h('button','btn ghost sm',later?'撤回':'删除');b.onclick=()=>later?mailRecall(l):mailSentHide(l);
+    const ft=h('div','mlbtns');ft.appendChild(b);el.appendChild(ft);box.appendChild(el);
+  });
+}
+async function mailRecall(l){
+  if(!confirm('撤回这封还没送达的信？撤回后对方不会收到。'))return;
+  try{const ok=await q(sb.rpc('letter_recall',{p_id:l.letter_id}));if(!ok)alert('这封信刚刚已经送达，无法撤回了');await reloadMail()}
+  catch(e){fail(new Error(mailErr(e)))}
+}
+async function mailSentHide(l){
+  if(!confirm('从「我写的信」里删除？（对方已经收到的信不受影响）'))return;
+  try{await q(sb.rpc('letter_sent_hide',{p_id:l.letter_id}));M.sent=M.sent.filter(x=>x.letter_id!==l.letter_id);renderMail()}
+  catch(e){fail(new Error(mailErr(e)))}
+}
+// —— 写信：收信人（可多选，也可以写给自己）
+function renderMailTo(){
+  const box=$('mlto');box.innerHTML='';
+  Object.keys(P).sort((a,b)=>a===uid?-1:b===uid?1:P[a].username.localeCompare(P[b].username,'zh')).forEach(id=>{
+    const b=h('button','chip'+(M.to.has(id)?' on':''),(id===uid?'自己（'+P[id].username+'）':P[id].username));b.type='button';
+    b.onclick=()=>{M.to.has(id)?M.to.delete(id):M.to.add(id);renderMailTo()};box.appendChild(b);
+  });
+  $('mlton').textContent=M.to.size?'已选 '+M.to.size+' 人':'（可以多选）';
+}
+// —— 写信：送达时间（立即 / 定时）
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+function whenText(){
+  const v=$('mlat').value;if(!v)return '请选择对方收到信的日期和时间';
+  const d=new Date(v);if(isNaN(d))return '时间格式不对';
+  const diff=d-Date.now();if(diff<60000)return '这个时间已经过去了，请选一个以后的时间';
+  const days=Math.floor(diff/864e5),hrs=Math.floor(diff%864e5/36e5);
+  return '将在 '+mailT(d)+'（'+WD[d.getDay()]+'）送达 · 距现在 '+(days?days+' 天 ':'')+(hrs||!days?hrs+' 小时':'');
+}
+function paintWhen(){
+  $('mlnow').classList.toggle('on',!M.later);$('mllater').classList.toggle('on',M.later);$('mlwhen').classList.toggle('hidden',!M.later);
+  if(M.later){$('mlat').min=localInput(new Date());$('mlats').textContent=whenText()}
+}
+function quickTime(k){
+  const d=new Date();d.setSeconds(0,0);
+  if(k==='morning'){d.setHours(8,0);if(d.getTime()<Date.now()+60000)d.setDate(d.getDate()+1)}
+  else if(k==='week')d.setDate(d.getDate()+7);else if(k==='month')d.setMonth(d.getMonth()+1);else if(k==='year')d.setFullYear(d.getFullYear()+1);
+  $('mlat').value=localInput(d);paintWhen();
+}
+async function mailSend(){
+  note('mlerr','');
+  const to=[...M.to];if(!to.length){note('mlerr','请先选择收信人');return}
+  const body=$('mlbd').value;if(!body.trim()){note('mlerr','信的内容不能是空的');return}
+  let at=null;
+  if(M.later){
+    const v=$('mlat').value;if(!v){note('mlerr','请选择送达时间');return}
+    const d=new Date(v);if(isNaN(d)||d.getTime()<Date.now()+60000){note('mlerr','送达时间要晚于现在');return}
+    at=d.toISOString();
+  }
+  $('mlsend').disabled=true;
+  try{
+    await q(sb.rpc('letter_send',{p_to:to,p_subject:$('mlsj').value.trim(),p_body:body,p_at:at}));
+    const msg=at?'信已寄出，将于 '+mailT(at)+' 送达':'信已寄出，对方现在就能收到';
+    $('mlsj').value='';$('mlbd').value='';$('mlbc').textContent='0 / 5000';M.to.clear();M.later=false;$('mlat').value='';
+    await reloadMail();note('mlerr',msg,true);
+  }catch(e){note('mlerr',mailErr(e))}
+  $('mlsend').disabled=false;
+}
+$('mltI').onclick=()=>{M.view='inbox';renderMail()};
+$('mltW').onclick=()=>{M.view='write';renderMail()};
+$('mlnow').onclick=()=>{M.later=false;paintWhen()};
+$('mllater').onclick=()=>{M.later=true;if(!$('mlat').value)quickTime('morning');else paintWhen()};
+$('mlat').oninput=paintWhen;
+document.querySelectorAll('#mlwhen .chip[data-q]').forEach(b=>b.onclick=()=>quickTime(b.dataset.q));
+$('mlbd').oninput=()=>{$('mlbc').textContent=$('mlbd').value.length+' / 5000'};
+$('mlsend').onclick=mailSend;
 
 /* ---- 注册开关（登录页根据它隐藏注册入口；管理员在「用户中心」里切换） ---- */
 async function signupNow(){try{return !!(await q(sb.rpc('signup_is_open')))}catch(e){return true}} // 查不到（还没运行 account.sql）时，按「开放」处理

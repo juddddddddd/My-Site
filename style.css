@@ -307,3 +307,25 @@ nav button .ic,.ditem .ic{position:relative;display:inline-block}
 /* 选择文字弹窗（手机上长按消息 → 选择文字） */
 #stm .card{width:min(440px,100%);max-height:80vh;display:flex;flex-direction:column}
 .selbox{overflow-y:auto;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* mailbox (信箱) */
+.mtabs{display:flex;gap:8px;padding:8px}
+.mtab{flex:1;background:none;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:15px;color:var(--mute)}
+.mtab.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.mcnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e5484d;color:#fff;font-size:12px;line-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.segb{background:none;border:0;padding:8px 16px;cursor:pointer;color:var(--ink)}
+.segb.on{background:var(--acc);color:var(--acc-ink)}
+.mlbd{min-height:170px;line-height:1.7}
+.mli{display:grid;gap:6px}
+.mlh{display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap}
+.mdot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;visibility:hidden}
+.mli.unread .mdot{visibility:visible}
+.mls{cursor:pointer;word-break:break-word}
+.mli.unread .mls{font-weight:700}
+.mlprev{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mlbody{white-space:pre-wrap;word-break:break-word;line-height:1.8;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.mlbtns{display:flex;gap:8px;flex-wrap:wrap}
