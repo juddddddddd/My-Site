@@ -65,10 +65,12 @@ section.on{display:grid}
 .mask.open{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(280px,80vw);background:var(--card);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:9;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
 .drawer.open{transform:none}
-.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.ditem{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:12px;text-align:left;cursor:pointer}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex:none}
+/* 项目多了屏幕放不下：标题固定在上面，下面的项目列表可以上下滚动 */
+.dscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px;margin:0 -8px;padding:0 8px}
+.ditem{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.3;text-align:left;cursor:pointer;flex:none}
 .ditem:hover{background:var(--soft)}
-.ditem .ic{font-size:20px}
+.ditem .ic{font-size:18px;width:24px;text-align:center}
 
 /* status */
 .moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:12px;font-size:24px}

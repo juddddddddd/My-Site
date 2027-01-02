@@ -371,6 +371,7 @@
   <div class="mask" id="mask"></div>
   <aside class="drawer" id="drawer" aria-label="更多选项">
     <div class="dh"><b>更多</b><button class="btn ghost" id="dclose">✕</button></div>
+    <div class="dscroll" id="dscroll">
     <button class="ditem" data-t="account"><span class="ic">👤</span>用户中心</button>
     <button class="ditem" data-t="board"><span class="ic">📝</span>留言板</button>
     <button class="ditem" data-t="status"><span class="ic">🌤️</span>今日状态</button>
@@ -383,6 +384,7 @@
     <button class="ditem" data-t="map"><span class="ic">🗺️</span>地图</button>
     <button class="ditem" data-t="mail"><span class="ic">✉️</span>信箱</button>
     <button class="ditem" data-t="log"><span class="ic">📋</span>更新日志</button>
+    </div>
   </aside>
 
   <nav><div class="in">
@@ -541,7 +543,7 @@ function go(t){
   if(uid){openPage(t);if(t==='account')loadAccount()} // 打开页面：刷新内容，并把这个页面标记为已读（红点消失）
 }
 navBtns.forEach(b=>b.onclick=()=>go(b.dataset.t));
-function drawer(open){$('drawer').classList.toggle('open',open);$('mask').classList.toggle('open',open)}
+function drawer(open){$('drawer').classList.toggle('open',open);$('mask').classList.toggle('open',open);if(open)$('dscroll').scrollTop=0} // 每次打开都从最上面开始
 $('more').onclick=()=>drawer(true);
 $('dclose').onclick=$('mask').onclick=()=>drawer(false);
 document.querySelectorAll('.ditem').forEach(b=>b.onclick=()=>{go(b.dataset.t);drawer(false)});
